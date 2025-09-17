@@ -1,11 +1,47 @@
-import * as React from "react";
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...props} />
-));
-Card.displayName = "Card";
+const cardVariants = cva(
+  "rounded-lg border bg-card text-card-foreground transition-smooth",
+  {
+    variants: {
+      variant: {
+        default: "shadow-soft",
+        elevated: "shadow-medium hover:shadow-large transition-all duration-300",
+        glass: "glass shadow-medium",
+        premium: "border-accent/20 bg-gradient-to-br from-card to-accent/5 shadow-medium",
+        wellness: "border-wellness/20 bg-gradient-to-br from-card to-wellness/5 shadow-soft",
+      },
+      padding: {
+        default: "p-6",
+        sm: "p-4",
+        lg: "p-8",
+        none: "p-0",
+      }
+    },
+    defaultVariants: {
+      variant: "default",
+      padding: "default",
+    },
+  }
+)
+
+export interface CardProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof cardVariants> {}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant, padding, ...props }, ref) => (
+    <div
+      ref={ref}
+      className={cn(cardVariants({ variant, padding, className }))}
+      {...props}
+    />
+  )
+)
+Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
