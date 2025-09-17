@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { WelcomeHero } from "@/components/WelcomeHero";
 import { StatsOverview } from "@/components/StatsOverview";
 import { FeatureCard } from "@/components/FeatureCard";
+import { useNavigate } from "react-router-dom";
 import { 
   Brain, 
   Users, 
@@ -19,41 +20,57 @@ const features = [
     title: "Decision Fatigue Helper",
     description: "AI suggests what to eat, wear, or do next based on your habits, mood, and schedule. Never waste mental energy on small choices again.",
     icon: Brain,
-    isPremium: false
+    isPremium: false,
+    path: "/decision-helper"
   },
   {
     title: "Micro-Social Fixer",
     description: "AI reminds you to follow up with friends and family, plus suggests personalized messages that strengthen relationships.",
     icon: Users,
-    isPremium: true
+    isPremium: true,
+    path: "/social-fixer"
   },
   {
     title: "Energy & Mood Optimizer",
     description: "Tracks sleep, activity, and light exposure to suggest real-time micro-adjustments for peak energy and focus.",
     icon: Zap,
-    isPremium: false
+    isPremium: false,
+    path: "/energy-optimizer"
   },
   {
     title: "Hidden Expense Finder",
     description: "Scans your expenses to detect forgotten subscriptions, wasted money, and smart savings opportunities.",
     icon: DollarSign,
-    isPremium: true
+    isPremium: true,
+    path: "/expense-finder"
   },
   {
     title: "Home Chaos Resolver",
     description: "Track items at home with photos and notes. Never lose your keys, chargers, or important documents again.",
     icon: Home,
-    isPremium: false
+    isPremium: false,
+    path: "/home-tracker"
   },
   {
     title: "Micro-Conflict Resolver",
     description: "AI suggests calm, effective responses to texts and conversations to reduce daily stress and improve relationships.",
     icon: MessageSquare,
-    isPremium: true
+    isPremium: true,
+    path: "/conflict-resolver"
   }
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+
+  const handleFeatureClick = (feature: typeof features[0]) => {
+    if (feature.path === "/social-fixer" || feature.path === "/expense-finder" || feature.path === "/conflict-resolver") {
+      // Premium features coming soon
+      return;
+    }
+    navigate(feature.path);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -77,7 +94,8 @@ const Index = () => {
                 description={feature.description}
                 icon={feature.icon}
                 isPremium={feature.isPremium}
-                onClick={() => console.log(`Opening ${feature.title}`)}
+                isComingSoon={feature.isPremium}
+                onClick={() => handleFeatureClick(feature)}
               />
             ))}
           </div>
