@@ -12,7 +12,10 @@ import {
   MessageSquare,
   Sparkles,
   Calendar,
-  Heart
+  Heart,
+  Target,
+  BookOpen,
+  CheckSquare
 } from "lucide-react";
 
 const features = [
@@ -57,6 +60,27 @@ const features = [
     icon: MessageSquare,
     isPremium: true,
     path: "/conflict-resolver"
+  },
+  {
+    title: "Habit Tracker",
+    description: "Build positive habits with daily tracking, streak counters, and progress visualization to transform your routine.",
+    icon: Target,
+    isPremium: false,
+    path: "/habit-tracker"
+  },
+  {
+    title: "Mood Journal",
+    description: "Track your daily emotions and mental wellbeing with reflective journaling and mood analytics.",
+    icon: BookOpen,
+    isPremium: false,
+    path: "/mood-journal"
+  },
+  {
+    title: "Task Planner",
+    description: "Organize your daily tasks with priority levels, categories, and completion tracking for maximum productivity.",
+    icon: CheckSquare,
+    isPremium: false,
+    path: "/task-planner"
   }
 ];
 

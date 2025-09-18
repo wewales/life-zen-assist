@@ -11,6 +11,9 @@ import EnergyOptimizer from "./pages/EnergyOptimizer";
 import SocialFixer from "./pages/SocialFixer";
 import ExpenseFinder from "./pages/ExpenseFinder";
 import ConflictResolver from "./pages/ConflictResolver";
+import HabitTracker from "./pages/HabitTracker";
+import MoodJournal from "./pages/MoodJournal";
+import TaskPlanner from "./pages/TaskPlanner";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +31,9 @@ const App = () => (
           <Route path="/social-fixer" element={<SocialFixer />} />
           <Route path="/expense-finder" element={<ExpenseFinder />} />
           <Route path="/conflict-resolver" element={<ConflictResolver />} />
+          <Route path="/habit-tracker" element={<HabitTracker />} />
+          <Route path="/mood-journal" element={<MoodJournal />} />
+          <Route path="/task-planner" element={<TaskPlanner />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
