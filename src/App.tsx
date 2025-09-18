@@ -8,6 +8,9 @@ import NotFound from "./pages/NotFound";
 import DecisionHelper from "./pages/DecisionHelper";
 import HomeTracker from "./pages/HomeTracker";
 import EnergyOptimizer from "./pages/EnergyOptimizer";
+import SocialFixer from "./pages/SocialFixer";
+import ExpenseFinder from "./pages/ExpenseFinder";
+import ConflictResolver from "./pages/ConflictResolver";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +25,9 @@ const App = () => (
           <Route path="/decision-helper" element={<DecisionHelper />} />
           <Route path="/home-tracker" element={<HomeTracker />} />
           <Route path="/energy-optimizer" element={<EnergyOptimizer />} />
+          <Route path="/social-fixer" element={<SocialFixer />} />
+          <Route path="/expense-finder" element={<ExpenseFinder />} />
+          <Route path="/conflict-resolver" element={<ConflictResolver />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

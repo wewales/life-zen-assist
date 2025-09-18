@@ -64,10 +64,6 @@ const Index = () => {
   const navigate = useNavigate();
 
   const handleFeatureClick = (feature: typeof features[0]) => {
-    if (feature.path === "/social-fixer" || feature.path === "/expense-finder" || feature.path === "/conflict-resolver") {
-      // Premium features coming soon
-      return;
-    }
     navigate(feature.path);
   };
 
@@ -94,7 +90,7 @@ const Index = () => {
                 description={feature.description}
                 icon={feature.icon}
                 isPremium={feature.isPremium}
-                isComingSoon={feature.isPremium}
+                isComingSoon={false}
                 onClick={() => handleFeatureClick(feature)}
               />
             ))}
