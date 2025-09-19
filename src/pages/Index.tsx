@@ -15,7 +15,13 @@ import {
   Heart,
   Target,
   BookOpen,
-  CheckSquare
+  CheckSquare,
+  Clock,
+  Utensils,
+  Dumbbell,
+  Car,
+  Briefcase,
+  Shield
 } from "lucide-react";
 
 const features = [
@@ -81,6 +87,48 @@ const features = [
     icon: CheckSquare,
     isPremium: false,
     path: "/task-planner"
+  },
+  {
+    title: "Time Block Scheduler",
+    description: "Plan your day with time blocking, track actual vs planned time, and optimize your schedule for better productivity.",
+    icon: Clock,
+    isPremium: true,
+    path: "/time-scheduler"
+  },
+  {
+    title: "Meal Prep Planner",
+    description: "Plan weekly meals, generate shopping lists, track nutrition, and reduce food waste with smart meal planning.",
+    icon: Utensils,
+    isPremium: false,
+    path: "/meal-planner"
+  },
+  {
+    title: "Fitness Tracker",
+    description: "Log workouts, track progress, set fitness goals, and maintain a consistent exercise routine with guided plans.",
+    icon: Dumbbell,
+    isPremium: false,
+    path: "/fitness-tracker"
+  },
+  {
+    title: "Commute Optimizer",
+    description: "Track commute times, find optimal routes, and plan departures to reduce travel stress and save time.",
+    icon: Car,
+    isPremium: true,
+    path: "/commute-optimizer"
+  },
+  {
+    title: "Work-Life Balance",
+    description: "Monitor work hours, track overtime, set boundaries, and maintain healthy work-life separation.",
+    icon: Briefcase,
+    isPremium: false,
+    path: "/work-life-balance"
+  },
+  {
+    title: "Digital Wellness",
+    description: "Track screen time, monitor app usage, set digital boundaries, and reduce phone addiction for better mental health.",
+    icon: Shield,
+    isPremium: true,
+    path: "/digital-wellness"
   }
 ];
 

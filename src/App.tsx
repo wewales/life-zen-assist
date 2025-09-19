@@ -14,6 +14,12 @@ import ConflictResolver from "./pages/ConflictResolver";
 import HabitTracker from "./pages/HabitTracker";
 import MoodJournal from "./pages/MoodJournal";
 import TaskPlanner from "./pages/TaskPlanner";
+import TimeScheduler from "./pages/TimeScheduler";
+import MealPlanner from "./pages/MealPlanner";
+import FitnessTracker from "./pages/FitnessTracker";
+import CommuteOptimizer from "./pages/CommuteOptimizer";
+import WorkLifeBalance from "./pages/WorkLifeBalance";
+import DigitalWellness from "./pages/DigitalWellness";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +40,12 @@ const App = () => (
           <Route path="/habit-tracker" element={<HabitTracker />} />
           <Route path="/mood-journal" element={<MoodJournal />} />
           <Route path="/task-planner" element={<TaskPlanner />} />
+          <Route path="/time-scheduler" element={<TimeScheduler />} />
+          <Route path="/meal-planner" element={<MealPlanner />} />
+          <Route path="/fitness-tracker" element={<FitnessTracker />} />
+          <Route path="/commute-optimizer" element={<CommuteOptimizer />} />
+          <Route path="/work-life-balance" element={<WorkLifeBalance />} />
+          <Route path="/digital-wellness" element={<DigitalWellness />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
