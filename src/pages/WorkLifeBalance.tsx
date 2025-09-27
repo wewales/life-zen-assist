@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase, Plus, Clock, TrendingUp, AlertTriangle, Target } from "lucide-react";
+import { Briefcase, Plus, Clock, TrendingUp, AlertTriangle, Target, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface WorkSession {
@@ -26,6 +27,7 @@ interface Boundary {
 }
 
 const WorkLifeBalance = () => {
+  const navigate = useNavigate();
   const [sessions, setSessions] = useState<WorkSession[]>([]);
   const [boundaries, setBoundaries] = useState<Boundary[]>([
     {
@@ -177,6 +179,14 @@ const WorkLifeBalance = () => {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <div className="flex items-center gap-3 mb-4">
             <Briefcase className="h-8 w-8 text-primary" />
             <h1 className="text-3xl font-bold">Work-Life Balance</h1>

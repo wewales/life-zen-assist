@@ -1,11 +1,12 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Plus, CheckCircle, Target, Flame, Calendar } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Plus, CheckCircle, Target, Flame, Calendar, ArrowLeft } from "lucide-react";
 
 interface Habit {
   id: string;
@@ -17,6 +18,7 @@ interface Habit {
 }
 
 export default function HabitTracker() {
+  const navigate = useNavigate();
   const [habits, setHabits] = useState<Habit[]>([
     { id: "1", name: "Drink 8 glasses of water", streak: 5, completedToday: false, target: 30, category: "Health" },
     { id: "2", name: "Read for 30 minutes", streak: 12, completedToday: true, target: 30, category: "Learning" },
@@ -61,6 +63,14 @@ export default function HabitTracker() {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <h1 className="text-3xl font-bold mb-2">Habit Tracker</h1>
           <p className="text-muted-foreground">Build positive habits and track your progress daily</p>
         </div>

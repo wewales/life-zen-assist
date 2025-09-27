@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dumbbell, Plus, Target, Calendar, TrendingUp, Timer } from "lucide-react";
+import { Dumbbell, Plus, Target, Calendar, TrendingUp, Timer, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Workout {
@@ -27,6 +28,7 @@ interface Goal {
 }
 
 const FitnessTracker = () => {
+  const navigate = useNavigate();
   const [workouts, setWorkouts] = useState<Workout[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [newWorkout, setNewWorkout] = useState({
@@ -135,6 +137,14 @@ const FitnessTracker = () => {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <div className="flex items-center gap-3 mb-4">
             <Dumbbell className="h-8 w-8 text-primary" />
             <h1 className="text-3xl font-bold">Fitness Tracker</h1>

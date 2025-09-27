@@ -1,10 +1,11 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Smile, Meh, Frown, Heart, Calendar, TrendingUp } from "lucide-react";
-import { useState } from "react";
+import { Smile, Meh, Frown, Heart, Calendar, TrendingUp, ArrowLeft } from "lucide-react";
 
 interface MoodEntry {
   id: string;
@@ -15,6 +16,7 @@ interface MoodEntry {
 }
 
 export default function MoodJournal() {
+  const navigate = useNavigate();
   const [entries, setEntries] = useState<MoodEntry[]>([
     {
       id: "1",
@@ -79,6 +81,14 @@ export default function MoodJournal() {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <h1 className="text-3xl font-bold mb-2">Mood Journal</h1>
           <p className="text-muted-foreground">Track your daily emotions and reflect on your mental wellbeing</p>
         </div>

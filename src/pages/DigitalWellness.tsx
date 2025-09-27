@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Plus, Smartphone, Clock, TrendingDown, Target } from "lucide-react";
+import { Shield, Plus, Smartphone, Clock, TrendingDown, Target, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ScreenTimeEntry {
@@ -35,6 +36,7 @@ interface DigitalBreak {
 }
 
 const DigitalWellness = () => {
+  const navigate = useNavigate();
   const [screenTimeEntries, setScreenTimeEntries] = useState<ScreenTimeEntry[]>([]);
   const [digitalGoals, setDigitalGoals] = useState<DigitalGoal[]>([]);
   const [digitalBreaks, setDigitalBreaks] = useState<DigitalBreak[]>([]);
@@ -205,6 +207,14 @@ const DigitalWellness = () => {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <div className="flex items-center gap-3 mb-4">
             <Shield className="h-8 w-8 text-primary" />
             <h1 className="text-3xl font-bold">Digital Wellness</h1>

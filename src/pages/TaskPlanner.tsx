@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,8 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, CheckCircle, Clock, AlertCircle, Star, Calendar } from "lucide-react";
-import { useState } from "react";
+import { Plus, CheckCircle, Clock, AlertCircle, Star, Calendar, ArrowLeft } from "lucide-react";
 
 interface Task {
   id: string;
@@ -19,6 +20,7 @@ interface Task {
 }
 
 export default function TaskPlanner() {
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState<Task[]>([
     {
       id: "1",
@@ -111,6 +113,14 @@ export default function TaskPlanner() {
       
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate(-1)} 
+            className="mb-4"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
           <h1 className="text-3xl font-bold mb-2">Task Planner</h1>
           <p className="text-muted-foreground">Organize your daily tasks and boost your productivity</p>
         </div>
