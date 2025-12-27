@@ -1,4 +1,4 @@
-import { Settings, Moon, Sun, Bell, Shield, User, Palette } from "lucide-react";
+import { Settings, Moon, Sun, Bell, Shield, User, Palette, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +12,10 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { User as SupabaseUser } from "@supabase/supabase-js";
+import { useToast } from "@/hooks/use-toast";
 
 interface SettingsState {
   darkMode: boolean;
@@ -24,6 +28,10 @@ interface SettingsState {
 
 export function SettingsDialog() {
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
   const [settings, setSettings] = useState<SettingsState>(() => {
     const saved = localStorage.getItem("app-settings");
     return saved
@@ -39,6 +47,20 @@ export function SettingsDialog() {
   });
 
   useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     localStorage.setItem("app-settings", JSON.stringify(settings));
     
     // Apply dark mode
@@ -51,6 +73,23 @@ export function SettingsDialog() {
 
   const updateSetting = (key: keyof SettingsState, value: boolean) => {
     setSettings((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({
+        title: "Error signing out",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Signed out",
+        description: "You've been signed out successfully.",
+      });
+      setOpen(false);
+    }
   };
 
   return (
@@ -170,12 +209,40 @@ export function SettingsDialog() {
               Account
             </div>
             <div className="pl-6">
-              <p className="text-sm text-muted-foreground">
-                Sign in to sync your data across devices
-              </p>
-              <Button variant="outline" size="sm" className="mt-2">
-                Sign In
-              </Button>
+              {user ? (
+                <div className="space-y-3">
+                  <div className="text-sm">
+                    <p className="text-muted-foreground">Signed in as</p>
+                    <p className="font-medium">{user.email}</p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleSignOut}
+                    className="gap-2"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Sign up to sync your data across devices
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-2"
+                    onClick={() => {
+                      setOpen(false);
+                      navigate("/auth");
+                    }}
+                  >
+                    Sign Up
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
