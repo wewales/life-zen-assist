@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Crown, Settings, Bell } from "lucide-react";
+import { Crown } from "lucide-react";
+import { NotificationDropdown } from "./NotificationDropdown";
+import { SettingsDialog } from "./SettingsDialog";
 
 export function Header() {
   return (
@@ -17,16 +18,8 @@ export function Header() {
         </div>
         
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-5 w-5" />
-            <Badge variant="warning" className="absolute -top-1 -right-1 h-5 w-5 p-0 text-[10px]">
-              3
-            </Badge>
-          </Button>
-          
-          <Button variant="ghost" size="icon">
-            <Settings className="h-5 w-5" />
-          </Button>
+          <NotificationDropdown />
+          <SettingsDialog />
           
           <Button variant="premium" size="sm" className="gap-2">
             <Crown className="h-4 w-4" />
