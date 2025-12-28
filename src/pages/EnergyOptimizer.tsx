@@ -26,21 +26,24 @@ export default function EnergyOptimizer() {
         "Take a 5-minute walk outside for natural light",
         "Drink a glass of water - you might be dehydrated",
         "Do 10 deep breathing exercises",
-        "Have a healthy snack with protein"
+        "Have a healthy snack with protein",
+        "Try a power nap of 15-20 minutes if possible"
       ];
     } else if (energyLevel > 8) {
       return [
         "Channel this energy into your most important task",
         "Consider a short workout to maintain momentum",
         "Take on challenging projects while alert",
-        "Avoid caffeine to prevent energy crash later"
+        "Avoid caffeine to prevent energy crash later",
+        "Use this peak time for creative brainstorming"
       ];
     } else {
       return [
         "Perfect energy level for focused work",
         "Take short breaks every 45 minutes",
         "Stay hydrated throughout the day",
-        "Maintain current activity level"
+        "Maintain current activity level",
+        "Balance complex and simple tasks throughout your day"
       ];
     }
   };
