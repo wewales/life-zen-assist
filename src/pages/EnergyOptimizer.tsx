@@ -21,31 +21,80 @@ export default function EnergyOptimizer() {
   ];
 
   const getCurrentSuggestions = () => {
-    if (energyLevel < 5) {
-      return [
-        "Take a 5-minute walk outside for natural light",
-        "Drink a glass of water - you might be dehydrated",
-        "Do 10 deep breathing exercises",
-        "Have a healthy snack with protein",
-        "Try a power nap of 15-20 minutes if possible"
-      ];
-    } else if (energyLevel > 8) {
-      return [
-        "Channel this energy into your most important task",
-        "Consider a short workout to maintain momentum",
-        "Take on challenging projects while alert",
-        "Avoid caffeine to prevent energy crash later",
-        "Use this peak time for creative brainstorming"
-      ];
-    } else {
-      return [
-        "Perfect energy level for focused work",
-        "Take short breaks every 45 minutes",
-        "Stay hydrated throughout the day",
-        "Maintain current activity level",
-        "Balance complex and simple tasks throughout your day"
-      ];
-    }
+    const suggestions: Record<number, string[]> = {
+      1: [
+        "Consider taking a 20-minute power nap to reset",
+        "Drink a large glass of water immediately",
+        "Step outside for fresh air and sunlight",
+        "Eat a balanced snack with protein and complex carbs",
+        "Do some gentle stretching to get blood flowing"
+      ],
+      2: [
+        "Take a short walk around the block",
+        "Have a healthy snack like nuts or fruit",
+        "Try 5 minutes of deep breathing exercises",
+        "Splash cold water on your face to refresh",
+        "Listen to upbeat music to boost your mood"
+      ],
+      3: [
+        "Do 10 jumping jacks to get your heart pumping",
+        "Drink green tea for a gentle caffeine boost",
+        "Take a 10-minute break from screens",
+        "Have a light, protein-rich snack",
+        "Practice the 4-7-8 breathing technique"
+      ],
+      4: [
+        "Take a brisk 5-minute walk",
+        "Stay hydrated with water or herbal tea",
+        "Do some desk stretches or yoga poses",
+        "Eat something with natural sugars like an apple",
+        "Get some natural light exposure"
+      ],
+      5: [
+        "Maintain steady energy with regular water intake",
+        "Take short breaks every 30 minutes",
+        "Do light physical activity to boost energy",
+        "Have a balanced meal if it's been a while",
+        "Consider a change of scenery for mental refresh"
+      ],
+      6: [
+        "You're at a good baseline - maintain hydration",
+        "Take breaks to sustain this energy level",
+        "Light exercise can help maintain momentum",
+        "Avoid heavy meals that might cause a dip",
+        "Mix challenging and easy tasks to stay engaged"
+      ],
+      7: [
+        "Great energy level - tackle important tasks now",
+        "Stay hydrated to maintain this state",
+        "Take strategic breaks to avoid burnout",
+        "This is ideal for focused, creative work",
+        "Consider scheduling complex tasks for this energy level"
+      ],
+      8: [
+        "Excellent energy - focus on your top priorities",
+        "Channel this into challenging projects",
+        "Avoid caffeine to prevent later crashes",
+        "This is peak time for decision-making",
+        "Use this momentum for creative brainstorming"
+      ],
+      9: [
+        "You're at peak performance - maximize productivity",
+        "Take on your most difficult tasks now",
+        "Be mindful not to overcommit while feeling great",
+        "Skip the caffeine - you don't need it",
+        "Consider a workout to channel excess energy"
+      ],
+      10: [
+        "Maximum energy! Focus on high-impact work",
+        "This is rare - use it for your biggest challenges",
+        "Avoid stimulants to prevent overstimulation",
+        "Channel energy into physical activity if needed",
+        "Plan strategic rest to avoid a hard crash later"
+      ]
+    };
+    
+    return suggestions[energyLevel] || suggestions[5];
   };
 
   return (
