@@ -63,16 +63,17 @@ const MealPlanner = () => {
     });
   };
 
-  const generateShoppingList = () => {
+  const getShoppingList = () => {
     const allIngredients = meals.flatMap(meal => meal.ingredients);
-    const uniqueIngredients = [...new Set(allIngredients)];
-    
+    return [...new Set(allIngredients)];
+  };
+
+  const handleGenerateShoppingList = () => {
+    const list = getShoppingList();
     toast({
       title: "Shopping List Generated",
-      description: `Found ${uniqueIngredients.length} unique ingredients for your weekly meals.`
+      description: `Found ${list.length} unique ingredients for your weekly meals.`
     });
-    
-    return uniqueIngredients;
   };
 
   const getMealTypeColor = (type: string) => {
@@ -87,7 +88,7 @@ const MealPlanner = () => {
 
   const totalMeals = meals.length;
   const averageCalories = meals.filter(m => m.calories).reduce((sum, m) => sum + (m.calories || 0), 0) / Math.max(1, meals.filter(m => m.calories).length);
-  const shoppingList = generateShoppingList();
+  const shoppingList = getShoppingList();
 
   return (
     <div className="min-h-screen bg-background">
@@ -219,7 +220,7 @@ const MealPlanner = () => {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span>Weekly Meal Plan</span>
-                <Button size="sm" onClick={() => generateShoppingList()}>
+                <Button size="sm" onClick={handleGenerateShoppingList}>
                   <ShoppingCart className="h-4 w-4 mr-2" />
                   Shopping List
                 </Button>
