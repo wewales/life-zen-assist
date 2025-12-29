@@ -12,6 +12,7 @@ interface FeatureCardProps {
   isComingSoon?: boolean;
   onClick?: () => void;
   className?: string;
+  targetPath?: string;
 }
 
 export function FeatureCard({ 
@@ -21,13 +22,14 @@ export function FeatureCard({
   isPremium = false, 
   isComingSoon = false,
   onClick,
-  className = ""
+  className = "",
+  targetPath
 }: FeatureCardProps) {
   const navigate = useNavigate();
 
   const handleClick = () => {
-    if (isPremium) {
-      navigate("/premium");
+    if (isPremium && targetPath) {
+      navigate("/premium", { state: { returnTo: targetPath } });
     } else if (onClick) {
       onClick();
     }
@@ -35,8 +37,8 @@ export function FeatureCard({
 
   const handleButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isPremium) {
-      navigate("/premium");
+    if (isPremium && targetPath) {
+      navigate("/premium", { state: { returnTo: targetPath } });
     } else if (onClick) {
       onClick();
     }

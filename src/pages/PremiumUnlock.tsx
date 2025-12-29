@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +11,12 @@ const UNLOCK_PASSWORD = "premium2024";
 
 export default function PremiumUnlock() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [password, setPassword] = useState("");
-  const [isUnlocked, setIsUnlocked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  const returnTo = (location.state as { returnTo?: string })?.returnTo || "/";
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,80 +28,28 @@ export default function PremiumUnlock() {
           title: "Premium Unlocked!",
           description: "You now have access to all premium features.",
         });
-        navigate("/");
+        navigate(returnTo);
       } else {
         toast({
           title: "Invalid Password",
           description: "The password you entered is incorrect.",
           variant: "destructive",
         });
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }, 1000);
   };
 
   const handleQRPayment = () => {
-    // Simulate QR payment success
     setIsLoading(true);
     setTimeout(() => {
       toast({
         title: "Payment Successful!",
         description: "Thank you for your purchase. Premium features are now unlocked.",
       });
-      navigate("/");
+      navigate(returnTo);
     }, 2000);
   };
-
-  if (isUnlocked) {
-    return (
-      <div className="min-h-screen bg-background p-6">
-        <div className="max-w-4xl mx-auto">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate("/")}
-            className="mb-6 gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
-          </Button>
-
-          <Card variant="premium" className="p-8 text-center">
-            <div className="flex justify-center mb-6">
-              <div className="p-4 rounded-full bg-primary/20">
-                <Check className="h-12 w-12 text-primary" />
-              </div>
-            </div>
-            <h1 className="text-3xl font-bold mb-4">Premium Unlocked!</h1>
-            <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-              Congratulations! You now have full access to all premium features including:
-            </p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-left max-w-2xl mx-auto">
-              {[
-                "AI-Powered Insights & Analytics",
-                "Advanced Habit Tracking",
-                "Personalized Meal Planning",
-                "Premium Fitness Programs",
-                "Priority Customer Support",
-                "Ad-Free Experience",
-                "Unlimited Data Storage",
-                "Custom Themes & Layouts"
-              ].map((feature, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-primary/5">
-                  <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
-                  <span className="text-sm font-medium">{feature}</span>
-                </div>
-              ))}
-            </div>
-
-            <Button variant="hero" size="lg" onClick={() => navigate("/")}>
-              Start Exploring Premium Features
-            </Button>
-          </Card>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background p-6">
