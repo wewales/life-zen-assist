@@ -22,11 +22,11 @@ export default function PremiumUnlock() {
     
     setTimeout(() => {
       if (password === UNLOCK_PASSWORD) {
-        setIsUnlocked(true);
         toast({
           title: "Premium Unlocked!",
           description: "You now have access to all premium features.",
         });
+        navigate("/");
       } else {
         toast({
           title: "Invalid Password",
@@ -42,12 +42,11 @@ export default function PremiumUnlock() {
     // Simulate QR payment success
     setIsLoading(true);
     setTimeout(() => {
-      setIsUnlocked(true);
       toast({
         title: "Payment Successful!",
         description: "Thank you for your purchase. Premium features are now unlocked.",
       });
-      setIsLoading(false);
+      navigate("/");
     }, 2000);
   };
 
