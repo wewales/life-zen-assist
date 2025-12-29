@@ -21,6 +21,7 @@ import FitnessTracker from "./pages/FitnessTracker";
 import CommuteOptimizer from "./pages/CommuteOptimizer";
 import WorkLifeBalance from "./pages/WorkLifeBalance";
 import DigitalWellness from "./pages/DigitalWellness";
+import PremiumUnlock from "./pages/PremiumUnlock";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const App = () => (
           <Route path="/commute-optimizer" element={<CommuteOptimizer />} />
           <Route path="/work-life-balance" element={<WorkLifeBalance />} />
           <Route path="/digital-wellness" element={<DigitalWellness />} />
+          <Route path="/premium" element={<PremiumUnlock />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
