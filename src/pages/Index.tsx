@@ -164,6 +164,7 @@ const Index = () => {
                 isPremium={feature.isPremium}
                 isComingSoon={false}
                 onClick={() => handleFeatureClick(feature)}
+                targetPath={feature.path}
               />
             ))}
           </div>
