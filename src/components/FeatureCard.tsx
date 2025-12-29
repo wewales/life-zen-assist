@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LucideIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface FeatureCardProps {
   title: string;
@@ -22,11 +23,30 @@ export function FeatureCard({
   onClick,
   className = ""
 }: FeatureCardProps) {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (isPremium) {
+      navigate("/premium");
+    } else if (onClick) {
+      onClick();
+    }
+  };
+
+  const handleButtonClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isPremium) {
+      navigate("/premium");
+    } else if (onClick) {
+      onClick();
+    }
+  };
+
   return (
     <Card 
       variant={isPremium ? "premium" : "elevated"} 
       className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
-      onClick={onClick}
+      onClick={handleClick}
     >
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between">
@@ -62,6 +82,7 @@ export function FeatureCard({
           variant={isPremium ? "premium" : "default"} 
           className="w-full"
           disabled={isComingSoon}
+          onClick={handleButtonClick}
         >
           {isComingSoon ? "Coming Soon" : isPremium ? "Try Premium" : "Get Started"}
         </Button>

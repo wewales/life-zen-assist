@@ -3,9 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Sparkles, ArrowRight, Crown } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
 export function WelcomeHero() {
+  const navigate = useNavigate();
   const [userName, setUserName] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function WelcomeHero() {
                 Get Today's AI Insights
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button variant="glass" size="lg" className="gap-2">
+              <Button variant="glass" size="lg" className="gap-2" onClick={() => navigate("/premium")}>
                 <Crown className="h-4 w-4" />
                 Unlock Premium Features
               </Button>
