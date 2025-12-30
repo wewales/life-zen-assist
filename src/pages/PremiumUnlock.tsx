@@ -82,22 +82,24 @@ export default function PremiumUnlock() {
                 Scan the QR code below to complete your payment
               </p>
               
-              {/* QR Code Placeholder */}
-              <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center mb-6 border-2 border-dashed border-muted-foreground/30">
-                <div className="text-center">
-                  <QrCode className="h-16 w-16 text-muted-foreground/50 mx-auto mb-2" />
-                  <span className="text-xs text-muted-foreground">QR Code Placeholder</span>
-                </div>
-              </div>
+              {/* QR Code */}
+              <img 
+                src="https://raw.githubusercontent.com/wewales/skill/70b7e01aace015cb6a8989aaebff10fa42d535d7/qr.jpg"
+                alt="Payment QR Code"
+                className="w-48 h-48 rounded-xl mb-6 object-cover"
+              />
 
               <p className="text-2xl font-bold text-primary mb-4">$9.99</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                After completing payment, click below to verify
+              </p>
               <Button 
                 variant="premium" 
                 className="w-full"
                 onClick={handleQRPayment}
                 disabled={isLoading}
               >
-                {isLoading ? "Processing..." : "Simulate Payment"}
+                {isLoading ? "Verifying Payment..." : "I've Completed Payment"}
               </Button>
             </div>
           </Card>
