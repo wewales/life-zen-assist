@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, QrCode, Lock, Sparkles, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const UNLOCK_PASSWORD = "premium2024";
 
@@ -14,6 +15,7 @@ export default function PremiumUnlock() {
   const location = useLocation();
   const { toast } = useToast();
   const [password, setPassword] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   
   const returnTo = (location.state as { returnTo?: string })?.returnTo || "/";
@@ -40,15 +42,72 @@ export default function PremiumUnlock() {
     }, 1000);
   };
 
-  const handleQRPayment = () => {
-    setIsLoading(true);
-    setTimeout(() => {
+  const handleQRPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!verificationCode.trim()) {
       toast({
-        title: "Payment Successful!",
+        title: "Code Required",
+        description: "Please enter the verification code you received after payment.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      // Check if the code exists and is not used
+      const { data: codeData, error: fetchError } = await supabase
+        .from('premium_codes')
+        .select('*')
+        .eq('code', verificationCode.trim().toUpperCase())
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      if (!codeData) {
+        toast({
+          title: "Invalid Code",
+          description: "The verification code you entered is not valid.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      if (codeData.is_used) {
+        toast({
+          title: "Code Already Used",
+          description: "This verification code has already been used.",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // Mark the code as used
+      const { error: updateError } = await supabase
+        .from('premium_codes')
+        .update({ is_used: true, used_at: new Date().toISOString() })
+        .eq('id', codeData.id);
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "Payment Verified!",
         description: "Thank you for your purchase. Premium features are now unlocked.",
       });
       navigate(returnTo);
-    }, 2000);
+    } catch (error) {
+      console.error('Verification error:', error);
+      toast({
+        title: "Verification Failed",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -90,17 +149,28 @@ export default function PremiumUnlock() {
               />
 
               <p className="text-2xl font-bold text-primary mb-4">$9.99</p>
-              <p className="text-sm text-muted-foreground mb-4">
-                After completing payment, click below to verify
-              </p>
-              <Button 
-                variant="premium" 
-                className="w-full"
-                onClick={handleQRPayment}
-                disabled={isLoading}
-              >
-                {isLoading ? "Verifying Payment..." : "I've Completed Payment"}
-              </Button>
+              
+              <form onSubmit={handleQRPayment} className="w-full space-y-4">
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="verificationCode">Verification Code</Label>
+                  <Input
+                    id="verificationCode"
+                    type="text"
+                    placeholder="Enter code received after payment"
+                    value={verificationCode}
+                    onChange={(e) => setVerificationCode(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+                <Button 
+                  type="submit"
+                  variant="premium" 
+                  className="w-full"
+                  disabled={isLoading || !verificationCode.trim()}
+                >
+                  {isLoading ? "Verifying..." : "Verify Payment"}
+                </Button>
+              </form>
             </div>
           </Card>
 
