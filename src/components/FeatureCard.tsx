@@ -50,25 +50,25 @@ export function FeatureCard({
       className={`group cursor-pointer transition-all duration-300 hover:scale-[1.02] ${className}`}
       onClick={handleClick}
     >
-      <CardHeader className="pb-4">
+      <CardHeader className="pb-3 sm:pb-4 p-4 sm:p-6">
         <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className={`p-3 rounded-xl transition-smooth ${
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className={`p-2 sm:p-3 rounded-lg sm:rounded-xl transition-smooth flex-shrink-0 ${
               isPremium 
                 ? "bg-gradient-premium text-white" 
                 : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground"
             }`}>
-              <Icon className="h-6 w-6" />
+              <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <div>
-              <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+            <div className="min-w-0">
+              <CardTitle className="text-base sm:text-lg font-semibold leading-tight">{title}</CardTitle>
               {isPremium && (
-                <Badge variant="premium" className="mt-1">
+                <Badge variant="premium" className="mt-1 text-[10px] sm:text-xs">
                   Premium
                 </Badge>
               )}
               {isComingSoon && (
-                <Badge variant="warning" className="mt-1">
+                <Badge variant="warning" className="mt-1 text-[10px] sm:text-xs">
                   Coming Soon
                 </Badge>
               )}
@@ -76,13 +76,13 @@ export function FeatureCard({
           </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
-        <p className="text-muted-foreground leading-relaxed mb-4">
+      <CardContent className="pt-0 p-4 sm:p-6 sm:pt-0">
+        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3 sm:mb-4 line-clamp-3 sm:line-clamp-none">
           {description}
         </p>
         <Button 
           variant={isPremium ? "premium" : "default"} 
-          className="w-full"
+          className="w-full text-sm sm:text-base"
           disabled={isComingSoon}
           onClick={handleButtonClick}
         >

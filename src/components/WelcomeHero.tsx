@@ -36,27 +36,28 @@ export function WelcomeHero() {
   const displayName = userName || "there";
 
   return (
-    <Card variant="glass" className="mb-8 overflow-hidden relative">
+    <Card variant="glass" className="mb-6 sm:mb-8 overflow-hidden relative">
       <div className="absolute inset-0 bg-gradient-hero opacity-10" />
-      <div className="relative p-8">
+      <div className="relative p-4 sm:p-6 md:p-8">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <Badge variant="premium">AI-Powered</Badge>
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+              <Badge variant="premium" className="text-xs">AI-Powered</Badge>
             </div>
-            <h2 className="text-3xl font-bold mb-2">{getGreeting()}, {displayName}!</h2>
-            <p className="text-lg text-muted-foreground mb-4">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">{getGreeting()}, {displayName}!</h2>
+            <p className="text-sm sm:text-base md:text-lg text-muted-foreground mb-4">
               Ready to optimize your day? I've analyzed your patterns and have 3 suggestions to boost your productivity by 23%.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button variant="hero" size="lg" className="gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+              <Button variant="hero" size="default" className="gap-2 text-sm sm:text-base w-full sm:w-auto">
                 Get Today's AI Insights
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button variant="glass" size="lg" className="gap-2" onClick={() => navigate("/premium")}>
+              <Button variant="glass" size="default" className="gap-2 text-sm sm:text-base w-full sm:w-auto" onClick={() => navigate("/premium")}>
                 <Crown className="h-4 w-4" />
-                Unlock Premium Features
+                <span className="hidden xs:inline">Unlock Premium Features</span>
+                <span className="xs:hidden">Premium</span>
               </Button>
             </div>
           </div>

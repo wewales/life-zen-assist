@@ -111,33 +111,33 @@ export default function PremiumUnlock() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-background p-3 sm:p-6">
       <div className="max-w-5xl mx-auto">
         <Button 
           variant="ghost" 
           onClick={() => navigate("/")}
-          className="mb-6 gap-2"
+          className="mb-4 sm:mb-6 gap-2 text-sm"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
         </Button>
 
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold mb-2">Unlock Premium Features</h1>
-          <p className="text-muted-foreground">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Unlock Premium Features</h1>
+          <p className="text-sm sm:text-base text-muted-foreground px-2">
             Get access to all premium features with a one-time payment or use an access code
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-6 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4 sm:gap-6 items-center">
           {/* QR Code Section */}
-          <Card variant="glass" className="p-8 h-full">
+          <Card variant="glass" className="p-4 sm:p-6 lg:p-8 h-full">
             <div className="flex flex-col items-center text-center h-full justify-center">
-              <div className="p-4 rounded-full bg-primary/10 mb-4">
-                <QrCode className="h-8 w-8 text-primary" />
+              <div className="p-3 sm:p-4 rounded-full bg-primary/10 mb-3 sm:mb-4">
+                <QrCode className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold mb-2">Pay with QR Code</h2>
-              <p className="text-muted-foreground mb-6 text-sm">
+              <h2 className="text-lg sm:text-xl font-semibold mb-2">Pay with QR Code</h2>
+              <p className="text-muted-foreground mb-4 sm:mb-6 text-xs sm:text-sm">
                 Scan the QR code below to complete your payment
               </p>
               
@@ -145,27 +145,27 @@ export default function PremiumUnlock() {
               <img 
                 src="https://raw.githubusercontent.com/wewales/skill/70b7e01aace015cb6a8989aaebff10fa42d535d7/qr.jpg"
                 alt="Payment QR Code"
-                className="w-48 h-48 rounded-xl mb-6 object-cover"
+                className="w-36 h-36 sm:w-48 sm:h-48 rounded-xl mb-4 sm:mb-6 object-cover"
               />
 
-              <p className="text-2xl font-bold text-primary mb-4">$9.99</p>
+              <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$9.99</p>
               
-              <form onSubmit={handleQRPayment} className="w-full space-y-4">
+              <form onSubmit={handleQRPayment} className="w-full space-y-3 sm:space-y-4">
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="verificationCode">Verification Code</Label>
+                  <Label htmlFor="verificationCode" className="text-sm">Verification Code</Label>
                   <Input
                     id="verificationCode"
                     type="text"
                     placeholder="Enter code received after payment"
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value)}
-                    className="w-full"
+                    className="w-full text-sm"
                   />
                 </div>
                 <Button 
                   type="submit"
                   variant="premium" 
-                  className="w-full"
+                  className="w-full text-sm sm:text-base"
                   disabled={isLoading || !verificationCode.trim()}
                 >
                   {isLoading ? "Verifying..." : "Verify Payment"}
@@ -175,49 +175,49 @@ export default function PremiumUnlock() {
           </Card>
 
           {/* OR Divider */}
-          <div className="flex lg:flex-col items-center gap-4 py-4">
-            <div className="flex-1 lg:flex-none lg:h-24 w-full lg:w-px bg-border" />
-            <span className="text-muted-foreground font-medium px-4 py-2 bg-muted rounded-full text-sm">
+          <div className="flex lg:flex-col items-center gap-3 sm:gap-4 py-2 sm:py-4">
+            <div className="flex-1 lg:flex-none lg:h-24 h-px w-full lg:w-px bg-border" />
+            <span className="text-muted-foreground font-medium px-3 sm:px-4 py-1.5 sm:py-2 bg-muted rounded-full text-xs sm:text-sm whitespace-nowrap">
               OR
             </span>
-            <div className="flex-1 lg:flex-none lg:h-24 w-full lg:w-px bg-border" />
+            <div className="flex-1 lg:flex-none lg:h-24 h-px w-full lg:w-px bg-border" />
           </div>
 
           {/* Password Section */}
-          <Card variant="glass" className="p-8 h-full">
+          <Card variant="glass" className="p-4 sm:p-6 lg:p-8 h-full">
             <div className="flex flex-col items-center text-center h-full justify-center">
-              <div className="p-4 rounded-full bg-primary/10 mb-4">
-                <Lock className="h-8 w-8 text-primary" />
+              <div className="p-3 sm:p-4 rounded-full bg-primary/10 mb-3 sm:mb-4">
+                <Lock className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold mb-2">Use Access Code</h2>
-              <p className="text-muted-foreground mb-6 text-sm">
+              <h2 className="text-lg sm:text-xl font-semibold mb-2">Use Access Code</h2>
+              <p className="text-muted-foreground mb-4 sm:mb-6 text-xs sm:text-sm">
                 Enter your access code to unlock premium features
               </p>
 
-              <form onSubmit={handlePasswordSubmit} className="w-full space-y-4">
+              <form onSubmit={handlePasswordSubmit} className="w-full space-y-3 sm:space-y-4">
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="password">Access Code</Label>
+                  <Label htmlFor="password" className="text-sm">Access Code</Label>
                   <Input
                     id="password"
                     type="password"
                     placeholder="Enter your access code"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full"
+                    className="w-full text-sm"
                   />
                 </div>
                 
                 <Button 
                   type="submit" 
                   variant="hero" 
-                  className="w-full"
+                  className="w-full text-sm sm:text-base"
                   disabled={isLoading || !password}
                 >
                   {isLoading ? "Verifying..." : "Unlock Premium"}
                 </Button>
               </form>
 
-              <p className="text-xs text-muted-foreground mt-6">
+              <p className="text-[10px] sm:text-xs text-muted-foreground mt-4 sm:mt-6">
                 Don't have an access code? Purchase via QR code or contact support.
               </p>
             </div>

@@ -143,18 +143,18 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
         <WelcomeHero />
         
         <StatsOverview />
         
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Sparkles className="h-6 w-6 text-primary" />
-            <h2 className="text-2xl font-bold">Your Life Tools</h2>
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
+            <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
+            <h2 className="text-xl sm:text-2xl font-bold">Your Life Tools</h2>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
             {features.map((feature, index) => (
               <FeatureCard
                 key={index}
@@ -170,10 +170,10 @@ const Index = () => {
           </div>
         </div>
         
-        <div className="text-center py-8">
+        <div className="text-center py-4 sm:py-8">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Heart className="h-5 w-5 text-wellness" />
-            <p className="text-sm text-muted-foreground">
+            <Heart className="h-4 w-4 sm:h-5 sm:w-5 text-wellness" />
+            <p className="text-xs sm:text-sm text-muted-foreground">
               Life Assistant helps thousands of people optimize their daily routines
             </p>
           </div>
