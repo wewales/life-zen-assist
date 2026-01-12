@@ -8,7 +8,7 @@ import { ArrowLeft, QrCode, Lock, Sparkles, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
-const UNLOCK_PASSWORD = "Xk9#mP2$vL7@nQ4!";
+const UNLOCK_PASSWORD = "SunnyTiger42!";
 
 export default function PremiumUnlock() {
   const navigate = useNavigate();
