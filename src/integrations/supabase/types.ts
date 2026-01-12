@@ -43,7 +43,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      verify_and_redeem_code: { Args: { code_input: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
