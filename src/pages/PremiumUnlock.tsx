@@ -57,42 +57,32 @@ export default function PremiumUnlock() {
     setIsLoading(true);
     
     try {
-      // Check if the code exists and is not used
-      const { data: codeData, error: fetchError } = await supabase
-        .from('premium_codes')
-        .select('*')
-        .eq('code', verificationCode.trim().toUpperCase())
-        .maybeSingle();
+      // Use secure RPC function to verify and redeem code
+      const { data, error } = await supabase.rpc('verify_and_redeem_code', {
+        code_input: verificationCode.trim()
+      });
 
-      if (fetchError) throw fetchError;
+      if (error) throw error;
 
-      if (!codeData) {
-        toast({
-          title: "Invalid Code",
-          description: "The verification code you entered is not valid.",
-          variant: "destructive",
-        });
+      const result = data as { success: boolean; error?: string };
+
+      if (!result.success) {
+        if (result.error === 'invalid_code') {
+          toast({
+            title: "Invalid Code",
+            description: "The verification code you entered is not valid.",
+            variant: "destructive",
+          });
+        } else if (result.error === 'already_used') {
+          toast({
+            title: "Code Already Used",
+            description: "This verification code has already been used.",
+            variant: "destructive",
+          });
+        }
         setIsLoading(false);
         return;
       }
-
-      if (codeData.is_used) {
-        toast({
-          title: "Code Already Used",
-          description: "This verification code has already been used.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      // Mark the code as used
-      const { error: updateError } = await supabase
-        .from('premium_codes')
-        .update({ is_used: true, used_at: new Date().toISOString() })
-        .eq('id', codeData.id);
-
-      if (updateError) throw updateError;
 
       toast({
         title: "Payment Verified!",
