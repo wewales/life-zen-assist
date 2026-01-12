@@ -38,6 +38,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_stats: {
+        Row: {
+          created_at: string
+          decisions_made: number
+          decisions_this_week: number
+          energy_level: number
+          energy_yesterday: number
+          id: string
+          last_updated: string
+          money_saved: number
+          user_id: string
+          wellness_score: number
+        }
+        Insert: {
+          created_at?: string
+          decisions_made?: number
+          decisions_this_week?: number
+          energy_level?: number
+          energy_yesterday?: number
+          id?: string
+          last_updated?: string
+          money_saved?: number
+          user_id: string
+          wellness_score?: number
+        }
+        Update: {
+          created_at?: string
+          decisions_made?: number
+          decisions_this_week?: number
+          energy_level?: number
+          energy_yesterday?: number
+          id?: string
+          last_updated?: string
+          money_saved?: number
+          user_id?: string
+          wellness_score?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
