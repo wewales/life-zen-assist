@@ -4,98 +4,102 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, QrCode, Lock, Sparkles, Check } from "lucide-react";
+import { ArrowLeft, Mail, Lock, Send, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
-const UNLOCK_PASSWORD = "SunnyTiger42!";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 export default function PremiumUnlock() {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
+  const [email, setEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [password, setPassword] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const returnTo = (location.state as { returnTo?: string })?.returnTo || "/";
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    
-    setTimeout(() => {
-      if (password === UNLOCK_PASSWORD) {
-        toast({
-          title: "Premium Unlocked!",
-          description: "You now have access to all premium features.",
-        });
-        navigate(returnTo);
-      } else {
-        toast({
-          title: "Invalid Password",
-          description: "The password you entered is incorrect.",
-          variant: "destructive",
-        });
-        setIsLoading(false);
-      }
-    }, 1000);
-  };
-
-  const handleQRPayment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!verificationCode.trim()) {
-      toast({
-        title: "Code Required",
-        description: "Please enter the verification code you received after payment.",
-        variant: "destructive",
-      });
+    if (!email.trim() || !email.includes("@")) {
+      toast({ title: "Invalid Email", description: "Please enter a valid email address.", variant: "destructive" });
       return;
     }
-
     setIsLoading(true);
-    
     try {
-      // Use secure RPC function to verify and redeem code
-      const { data, error } = await supabase.rpc('verify_and_redeem_code', {
-        code_input: verificationCode.trim()
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/send-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
       });
-
-      if (error) throw error;
-
-      const result = data as { success: boolean; error?: string };
-
-      if (!result.success) {
-        if (result.error === 'invalid_code') {
-          toast({
-            title: "Invalid Code",
-            description: "The verification code you entered is not valid.",
-            variant: "destructive",
-          });
-        } else if (result.error === 'already_used') {
-          toast({
-            title: "Code Already Used",
-            description: "This verification code has already been used.",
-            variant: "destructive",
-          });
-        }
-        setIsLoading(false);
-        return;
+      const data = await res.json();
+      if (data.success) {
+        setOtpSent(true);
+        toast({ title: "Code Sent!", description: "Check your email for the 6-digit code." });
+      } else {
+        toast({ title: "Failed to Send", description: "Could not send the code. Please try again.", variant: "destructive" });
       }
+    } catch {
+      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-      toast({
-        title: "Payment Verified!",
-        description: "Thank you for your purchase. Premium features are now unlocked.",
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpCode.trim()) {
+      toast({ title: "Code Required", description: "Please enter the code from your email.", variant: "destructive" });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: otpCode.trim() }),
       });
-      navigate(returnTo);
-    } catch (error) {
-      console.error('Verification error:', error);
-      toast({
-        title: "Verification Failed",
-        description: "Something went wrong. Please try again.",
-        variant: "destructive",
+      const data = await res.json();
+      if (data.success) {
+        toast({ title: "Premium Unlocked!", description: "You now have access to all premium features." });
+        navigate(returnTo);
+      } else {
+        const msgs: Record<string, string> = {
+          invalid_code: "The code you entered is not valid.",
+          already_used: "This code has already been used.",
+          expired: "This code has expired. Please request a new one.",
+        };
+        toast({ title: "Verification Failed", description: msgs[data.error] || "Please try again.", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-premium-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
       });
+      const data = await res.json();
+      if (data.success) {
+        toast({ title: "Premium Unlocked!", description: "You now have access to all premium features." });
+        navigate(returnTo);
+      } else {
+        toast({ title: "Invalid Password", description: "The password you entered is incorrect.", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
+    } finally {
       setIsLoading(false);
     }
   };
@@ -103,11 +107,7 @@ export default function PremiumUnlock() {
   return (
     <div className="min-h-screen bg-background p-3 sm:p-6">
       <div className="max-w-5xl mx-auto">
-        <Button 
-          variant="ghost" 
-          onClick={() => navigate("/")}
-          className="mb-4 sm:mb-6 gap-2 text-sm"
-        >
+        <Button variant="ghost" onClick={() => navigate("/")} className="mb-4 sm:mb-6 gap-2 text-sm">
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
         </Button>
@@ -115,52 +115,92 @@ export default function PremiumUnlock() {
         <div className="text-center mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold mb-2">Unlock Premium Features</h1>
           <p className="text-sm sm:text-base text-muted-foreground px-2">
-            Get access to all premium features with a one-time payment or use an access code
+            Get access to all premium features with email verification or an access code
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-4 sm:gap-6 items-center">
-          {/* QR Code Section */}
+          {/* Email OTP Section */}
           <Card variant="glass" className="p-4 sm:p-6 lg:p-8 h-full">
             <div className="flex flex-col items-center text-center h-full justify-center">
               <div className="p-3 sm:p-4 rounded-full bg-primary/10 mb-3 sm:mb-4">
-                <QrCode className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                <Mail className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
               </div>
-              <h2 className="text-lg sm:text-xl font-semibold mb-2">Pay with QR Code</h2>
+              <h2 className="text-lg sm:text-xl font-semibold mb-2">
+                {otpSent ? "Enter Your Code" : "Pay & Get Code via Email"}
+              </h2>
               <p className="text-muted-foreground mb-4 sm:mb-6 text-xs sm:text-sm">
-                Scan the QR code below to complete your payment
+                {otpSent
+                  ? "We've sent a 6-digit code to your email"
+                  : "Scan the QR code to pay, then enter your email to receive an unlock code"}
               </p>
-              
-              {/* QR Code */}
-              <img 
-                src="https://raw.githubusercontent.com/wewales/skill/70b7e01aace015cb6a8989aaebff10fa42d535d7/qr.jpg"
-                alt="Payment QR Code"
-                className="w-36 h-36 sm:w-48 sm:h-48 rounded-xl mb-4 sm:mb-6 object-cover"
-              />
 
-              <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$9.99</p>
-              
-              <form onSubmit={handleQRPayment} className="w-full space-y-3 sm:space-y-4">
-                <div className="space-y-2 text-left">
-                  <Label htmlFor="verificationCode" className="text-sm">Verification Code</Label>
-                  <Input
-                    id="verificationCode"
-                    type="text"
-                    placeholder="Enter code received after payment"
-                    value={verificationCode}
-                    onChange={(e) => setVerificationCode(e.target.value)}
-                    className="w-full text-sm"
-                  />
-                </div>
-                <Button 
-                  type="submit"
-                  variant="premium" 
-                  className="w-full text-sm sm:text-base"
-                  disabled={isLoading || !verificationCode.trim()}
-                >
-                  {isLoading ? "Verifying..." : "Verify Payment"}
-                </Button>
-              </form>
+              {!otpSent && (
+                <img
+                  src="https://raw.githubusercontent.com/wewales/skill/70b7e01aace015cb6a8989aaebff10fa42d535d7/qr.jpg"
+                  alt="Payment QR Code"
+                  className="w-36 h-36 sm:w-48 sm:h-48 rounded-xl mb-4 sm:mb-6 object-cover"
+                />
+              )}
+
+              {!otpSent && <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$9.99</p>}
+
+              {!otpSent ? (
+                <form onSubmit={handleSendOtp} className="w-full space-y-3 sm:space-y-4">
+                  <div className="space-y-2 text-left">
+                    <Label htmlFor="email" className="text-sm">Your Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="Enter email to receive code"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full text-sm"
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="premium"
+                    className="w-full text-sm sm:text-base gap-2"
+                    disabled={isLoading || !email.trim()}
+                  >
+                    <Send className="h-4 w-4" />
+                    {isLoading ? "Sending..." : "Send Code"}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="w-full space-y-3 sm:space-y-4">
+                  <div className="space-y-2 text-left">
+                    <Label htmlFor="otpCode" className="text-sm">6-Digit Code</Label>
+                    <Input
+                      id="otpCode"
+                      type="text"
+                      placeholder="Enter the code from your email"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      className="w-full text-sm text-center tracking-[0.3em] text-lg font-mono"
+                      maxLength={6}
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="premium"
+                    className="w-full text-sm sm:text-base gap-2"
+                    disabled={isLoading || otpCode.length !== 6}
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    {isLoading ? "Verifying..." : "Verify Code"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full text-xs"
+                    onClick={() => { setOtpSent(false); setOtpCode(""); }}
+                  >
+                    Use a different email
+                  </Button>
+                </form>
+              )}
             </div>
           </Card>
 
@@ -196,10 +236,9 @@ export default function PremiumUnlock() {
                     className="w-full text-sm"
                   />
                 </div>
-                
-                <Button 
-                  type="submit" 
-                  variant="hero" 
+                <Button
+                  type="submit"
+                  variant="hero"
                   className="w-full text-sm sm:text-base"
                   disabled={isLoading || !password}
                 >
@@ -208,7 +247,7 @@ export default function PremiumUnlock() {
               </form>
 
               <p className="text-[10px] sm:text-xs text-muted-foreground mt-4 sm:mt-6">
-                Don't have an access code? Purchase via QR code or contact support.
+                Don't have an access code? Use the email option or contact support.
               </p>
             </div>
           </Card>

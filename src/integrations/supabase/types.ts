@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      email_otp_codes: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          is_used: boolean
+          used_at: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          is_used?: boolean
+          used_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          is_used?: boolean
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       habit_completions: {
         Row: {
           completed_date: string
@@ -142,6 +172,10 @@ export type Database = {
     }
     Functions: {
       verify_and_redeem_code: { Args: { code_input: string }; Returns: Json }
+      verify_email_otp: {
+        Args: { code_input: string; email_input: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
