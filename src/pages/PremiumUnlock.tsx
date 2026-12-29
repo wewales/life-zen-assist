@@ -10,17 +10,33 @@ import { supabase } from "@/integrations/supabase/client";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
+type PremiumNavigationState = {
+  returnTo?: string;
+  verification?: { email: string; code: string };
+};
+
 export default function PremiumUnlock() {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
-  const [email, setEmail] = useState("");
-  const [otpCode, setOtpCode] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
+  const navigationState = location.state as PremiumNavigationState | null;
+  const verification = navigationState?.verification;
+  const [email, setEmail] = useState(verification?.email || "");
+  const otpCode = verification?.code || "";
+  const otpSent = Boolean(verification?.email);
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const returnTo = (location.state as { returnTo?: string })?.returnTo || "/";
+  const returnTo = navigationState?.returnTo || "/";
+
+  // Keep this unfinished form in the current history entry, not in the URL.
+  // Preview reloads can then restore it without resending or redeeming a code.
+  const updateVerification = (next?: PremiumNavigationState["verification"]) => {
+    navigate({ pathname: location.pathname, search: location.search }, {
+      replace: true,
+      state: { ...navigationState, verification: next },
+    });
+  };
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,8 +52,8 @@ export default function PremiumUnlock() {
         body: JSON.stringify({ email: email.trim() }),
       });
       const data = await res.json();
-      if (data.success) {
-        setOtpSent(true);
+      if (res.ok && data.success) {
+        updateVerification({ email: email.trim(), code: "" });
         toast({ title: "Code Sent!", description: "Check your email for the 6-digit code." });
       } else {
         let description = "Could not send the code. Please try again.";
@@ -70,7 +86,7 @@ export default function PremiumUnlock() {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), code: otpCode.trim() }),
+        body: JSON.stringify({ email: verification?.email || email.trim(), code: otpCode.trim() }),
       });
       const data = await res.json();
       if (data.success) {
@@ -185,9 +201,15 @@ export default function PremiumUnlock() {
                     <Input
                       id="otpCode"
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
                       placeholder="Enter the code from your email"
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      onChange={(e) => updateVerification({
+                        email: verification!.email,
+                        code: e.target.value.replace(/\D/g, "").slice(0, 6),
+                      })}
                       className="w-full text-sm text-center tracking-[0.3em] text-lg font-mono"
                       maxLength={6}
                     />
@@ -205,7 +227,7 @@ export default function PremiumUnlock() {
                     type="button"
                     variant="ghost"
                     className="w-full text-xs"
-                    onClick={() => { setOtpSent(false); setOtpCode(""); }}
+                    onClick={() => updateVerification()}
                   >
                     Use a different email
                   </Button>
