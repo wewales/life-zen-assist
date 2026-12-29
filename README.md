@@ -1,73 +1,50 @@
-# Welcome to your Lovable project
+# life-zen-assist
 
-## Project info
+Build me a cross-platform app (mobile + PC) that solves unique, daily life problems people face but rarely get addressed. The app should combine these features:
 
-**URL**: https://lovable.dev/projects/b79a511e-619f-4a0e-92b2-4870bb099ec2
+Decision Fatigue Helper: AI suggests what to eat, wear, or do next based on habits, mood, and schedule.
 
-## How can I edit this code?
+Micro-Social Fixer: AI reminds users to follow up or reach out to friends/family with personalized message suggestions.
 
-There are several ways of editing your application.
+Energy & Mood Optimizer: Tracks sleep, activity, and light to suggest real-time micro-adjustments to improve energy and focus.
 
-**Use Lovable**
+Hidden Expense Finder: Scans user expenses to detect subscriptions, wasted money, and savings opportunities.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b79a511e-619f-4a0e-92b2-4870bb099ec2) and start prompting.
+Home Chaos Resolver: Lets users track items at home with photos and notes; can locate lost items instantly.
 
-Changes made via Lovable will be committed automatically to this repo.
+Micro-Conflict Resolver: Suggests calm, effective responses to texts or conversations to reduce small daily conflicts.
 
-**Use your preferred IDE**
+The app should have:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+A clean, modern, intuitive UI for both PC and mobile.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Free basic features and premium subscription unlocks advanced AI suggestions, unlimited tracking, and full automation.
 
-Follow these steps:
+Push notifications and reminders that feel helpful, not annoying.
+
+Optional integrations with calendars, email, or messaging apps for smarter automation.
+
+The goal is to create a truly innovative, must-have daily life companion app that people are willing to pay for.
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://life-zen-assist.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b79a511e-619f-4a0e-92b2-4870bb099ec2).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/b79a511e-619f-4a0e-92b2-4870bb099ec2) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
