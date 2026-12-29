@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3';
+import { requireConfirmedPayment } from '../_shared/premium-payment-gate.ts';
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/resend';
 const requestSchema = z.object({ email: z.string().trim().email().max(254) });
@@ -28,6 +29,9 @@ Deno.serve(async (req) => {
       );
     }
     const { email } = parsed.data;
+
+    const paymentBlock = requireConfirmedPayment(corsHeaders);
+    if (paymentBlock) return paymentBlock;
 
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');

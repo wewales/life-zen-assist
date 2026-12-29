@@ -57,6 +57,9 @@ export default function PremiumUnlock() {
         toast({ title: "Code Sent!", description: "Check your email for the 6-digit code." });
       } else {
         let description = "Could not send the code. Please try again.";
+        if (data.error === "payment_verification_unavailable") {
+          description = "Sanima Bank payment confirmation is not connected yet. No code can be sent until your payment is verified.";
+        }
         if (data.error === "email_send_failed") {
           description = "The email service could not send your code. Please contact the app owner.";
           if (data.details) {
@@ -94,6 +97,7 @@ export default function PremiumUnlock() {
         navigate(returnTo);
       } else {
         const msgs: Record<string, string> = {
+          payment_verification_unavailable: "Payment confirmation is not connected yet. This code cannot unlock premium without verified payment.",
           invalid_code: "The code you entered is not valid.",
           already_used: "This code has already been used.",
           expired: "This code has expired. Please request a new one.",
@@ -158,7 +162,7 @@ export default function PremiumUnlock() {
               <p className="text-muted-foreground mb-4 sm:mb-6 text-xs sm:text-sm">
                 {otpSent
                   ? "We've sent a 6-digit code to your email"
-                  : "Scan the QR code to pay, then enter your email to receive an unlock code"}
+                  : "A code can be sent only after your Sanima Bank payment is confirmed. Scanning the QR alone does not unlock verification."}
               </p>
 
               {!otpSent && (
@@ -170,6 +174,10 @@ export default function PremiumUnlock() {
               )}
 
               {!otpSent && <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$2.99</p>}
+
+              <p role="status" className="text-sm text-muted-foreground mb-4">
+                Payment confirmation is not connected yet. Please do not pay through this page until it is ready. Email code sending and verification are disabled.
+              </p>
 
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="w-full space-y-3 sm:space-y-4">
@@ -188,10 +196,10 @@ export default function PremiumUnlock() {
                     type="submit"
                     variant="premium"
                     className="w-full text-sm sm:text-base gap-2"
-                    disabled={isLoading || !email.trim()}
+                    disabled
                   >
                     <Send className="h-4 w-4" />
-                    {isLoading ? "Sending..." : "Send Code"}
+                    Awaiting Verified Payment
                   </Button>
                 </form>
               ) : (
@@ -218,7 +226,7 @@ export default function PremiumUnlock() {
                     type="submit"
                     variant="premium"
                     className="w-full text-sm sm:text-base gap-2"
-                    disabled={isLoading || otpCode.length !== 6}
+                    disabled
                   >
                     <ShieldCheck className="h-4 w-4" />
                     {isLoading ? "Verifying..." : "Verify Code"}

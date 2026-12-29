@@ -1,9 +1,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireConfirmedPayment } from '../_shared/premium-payment-gate.ts';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-};
+const requestSchema = z.object({
+  email: z.string().trim().email().max(254),
+  code: z.string().trim().regex(/^\d{6}$/),
+});
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -11,16 +14,19 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email, code } = await req.json();
-
-    if (!email || !code || typeof email !== 'string' || typeof code !== 'string') {
+    const parsed = requestSchema.safeParse(await req.json());
+    if (!parsed.success) {
       return new Response(
-        JSON.stringify({ success: false, error: 'invalid_input' }),
+        JSON.stringify({ success: false, error: 'invalid_input', fields: parsed.error.flatten().fieldErrors }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    const { email, code } = parsed.data;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const paymentBlock = requireConfirmedPayment(corsHeaders);
+    if (paymentBlock) return paymentBlock;
+
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
