@@ -1,9 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { z } from 'npm:zod@3';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-};
+const GATEWAY_URL = 'https://connector-gateway.lovable.dev/resend';
+const requestSchema = z.object({ email: z.string().trim().email().max(254) });
 
 function generateOTP(): string {
   const digits = '0123456789';
@@ -20,18 +20,19 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email } = await req.json();
-
-    if (!email || typeof email !== 'string' || !email.includes('@')) {
+    const parsed = requestSchema.safeParse(await req.json());
+    if (!parsed.success) {
       return new Response(
-        JSON.stringify({ success: false, error: 'invalid_email' }),
+        JSON.stringify({ success: false, error: 'invalid_email', fields: parsed.error.flatten().fieldErrors }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    const { email } = parsed.data;
 
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-    if (!RESEND_API_KEY) {
-      console.error('RESEND_API_KEY not configured');
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    if (!RESEND_API_KEY || !LOVABLE_API_KEY) {
+      console.error('Email connection not configured');
       return new Response(
         JSON.stringify({ success: false, error: 'server_error' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -64,10 +65,11 @@ Deno.serve(async (req) => {
     }
 
     // Send email via Resend
-    const emailRes = await fetch('https://api.resend.com/emails', {
+    const emailRes = await fetch(`${GATEWAY_URL}/emails`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'X-Connection-Api-Key': RESEND_API_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -91,8 +93,8 @@ Deno.serve(async (req) => {
       const errBody = await emailRes.text();
       console.error(`Resend API error [${emailRes.status}]: ${errBody}`);
       return new Response(
-        JSON.stringify({ success: false, error: 'email_send_failed' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ success: false, error: 'email_send_failed', status: emailRes.status, details: errBody }),
+        { status: emailRes.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 

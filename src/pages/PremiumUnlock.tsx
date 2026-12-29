@@ -40,7 +40,17 @@ export default function PremiumUnlock() {
         setOtpSent(true);
         toast({ title: "Code Sent!", description: "Check your email for the 6-digit code." });
       } else {
-        toast({ title: "Failed to Send", description: "Could not send the code. Please try again.", variant: "destructive" });
+        let description = "Could not send the code. Please try again.";
+        if (data.error === "email_send_failed") {
+          description = "The email service could not send your code. Please contact the app owner.";
+          if (data.details) {
+            try {
+              const providerError = JSON.parse(data.details);
+              if (typeof providerError.message === "string") description = providerError.message;
+            } catch { /* Keep the readable fallback for non-JSON errors. */ }
+          }
+        }
+        toast({ title: "Failed to Send", description, variant: "destructive" });
       }
     } catch {
       toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
