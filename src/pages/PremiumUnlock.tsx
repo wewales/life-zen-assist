@@ -169,7 +169,7 @@ export default function PremiumUnlock() {
                 />
               )}
 
-              {!otpSent && <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$9.99</p>}
+              {!otpSent && <p className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">$2.99</p>}
 
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="w-full space-y-3 sm:space-y-4">
