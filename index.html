@@ -1,33 +1,502 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <link rel="manifest" href="/manifest.json">
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Life Assistant - Your AI-Powered Daily Companion</title>
-    <meta name="description" content="Solve daily life problems with AI. Decision fatigue, social connections, energy optimization, expense tracking, and more. Free and premium features available." />
-    <meta name="author" content="Life Assistant" />
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101714">
+<meta name="description" content="Life Assistant Coach - Your everyday companion for better decisions, productivity and organisation.">
+<title>Life Assistant Coach | Your Life, Organised</title>
 
-    <meta property="og:title" content="Life Assistant - Your AI-Powered Daily Companion" />
-    <meta property="og:description" content="Solve daily life problems with AI. Decision fatigue, social connections, energy optimization, expense tracking, and more." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-  </head>
+:root {
+    --bg: #0d1410;
+    --surface: #17221b;
+    --gold: #d6b878;
+    --gold-light: #eddaa9;
+    --text: #f5f2e9;
+    --muted: #a8b2a9;
+}
 
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("/pwabuilder-sw.js");
-        });
-      }
-    </script>
-  </body>
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.container {
+    width: 88%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* NAVBAR */
+
+nav {
+    height: 85px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    border-radius: 12px;
+}
+
+.nav-link {
+    color: var(--muted);
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: var(--gold);
+}
+
+/* HERO */
+
+.hero {
+    min-height: 690px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 65px;
+    padding: 80px 0;
+}
+
+.eyebrow {
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 6.5vw, 82px);
+    line-height: 1.08;
+    font-weight: 500;
+    margin: 25px 0;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero-description {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 510px;
+}
+
+.download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--gold);
+    color: #111910;
+    padding: 17px 27px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 14px;
+    margin-top: 32px;
+    transition: 0.3s;
+}
+
+.download-btn:hover {
+    background: var(--gold-light);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(214,184,120,0.2);
+}
+
+.download-note {
+    margin-top: 13px;
+    font-size: 11px;
+    color: #89958c;
+}
+
+/* APP VISUAL */
+
+.visual {
+    min-height: 450px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(214,184,120,0.2);
+    border-radius: 25px;
+    background: radial-gradient(circle, #26372a 0%, #17221b 50%, #111912 100%);
+    overflow: hidden;
+}
+
+.circle {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border: 1px solid rgba(214,184,120,0.25);
+    border-radius: 50%;
+}
+
+.circle::before,
+.circle::after {
+    content: "";
+    position: absolute;
+    inset: 25px;
+    border: 1px solid rgba(214,184,120,0.17);
+    border-radius: 50%;
+}
+
+.circle::after {
+    inset: 55px;
+}
+
+.phone {
+    z-index: 2;
+    width: 215px;
+    min-height: 350px;
+    padding: 23px 17px;
+    border: 2px solid #69766b;
+    border-radius: 30px;
+    background: linear-gradient(150deg, #29382d, #101812);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5);
+    transform: rotate(-5deg);
+    animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-12px) rotate(-3deg); }
+}
+
+.phone-header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.phone h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    margin-top: 35px;
+}
+
+.phone-sub {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+.phone-card {
+    padding: 14px 10px;
+    margin-top: 15px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 9px;
+    font-size: 10px;
+}
+
+.phone-card span {
+    color: var(--gold);
+    margin-right: 8px;
+}
+
+/* FEATURES */
+
+.features {
+    padding: 100px 0;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 500;
+    margin-top: 17px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.feature {
+    background: linear-gradient(145deg, #19251d, #111912);
+    padding: 32px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    transition: 0.3s;
+}
+
+.feature:hover {
+    transform: translateY(-7px);
+    border-color: rgba(214,184,120,0.45);
+}
+
+.feature-number {
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+}
+
+.feature h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin: 23px 0 12px;
+}
+
+.feature p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* FINAL CTA */
+
+.final-cta {
+    text-align: center;
+    padding: 75px 20px;
+    border: 1px solid rgba(214,184,120,0.25);
+    border-radius: 20px;
+    background: linear-gradient(120deg, #1c2a20, #121a14);
+    margin: 40px 0 90px;
+}
+
+.final-cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 5vw, 45px);
+    font-weight: 500;
+}
+
+.final-cta p {
+    color: var(--muted);
+    margin-top: 15px;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 30px 0;
+    display: flex;
+    justify-content: space-between;
+    color: #89958c;
+    font-size: 12px;
+}
+
+/* MOBILE */
+
+@media(max-width: 800px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 65px 0;
+        gap: 45px;
+    }
+
+    .visual {
+        min-height: 390px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 34px;
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+@media(max-width: 480px) {
+    .container {
+        width: 90%;
+    }
+
+    nav {
+        height: 72px;
+    }
+
+    .logo {
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 52px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+    }
+
+    .download-btn {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<nav>
+    <div class="logo">
+        <div class="logo-icon">L</div>
+        <span>LIFE ASSISTANT COACH</span>
+    </div>
+    <a href="#features" class="nav-link">Discover</a>
+</nav>
+
+<section class="hero">
+
+    <div class="hero-content">
+        <div class="eyebrow">Your everyday companion</div>
+
+        <h1>
+            Take control.<br>
+            <span>Find your balance.</span>
+        </h1>
+
+        <p class="hero-description">
+            Everyday life can get complicated. Life Assistant Coach
+            helps you bring more clarity to your decisions, organise
+            your priorities and approach each day with confidence.
+        </p>
+
+        <a class="download-btn"
+           href="https://github.com/wewales/life-zen-assist/releases/download/v1.0.0/Life.Assistant.Coach-unsigned.apk">
+            ↓ &nbsp; DOWNLOAD FOR ANDROID
+        </a>
+
+        <p class="download-note">
+            Android APK · Version 1.0.0
+        </p>
+    </div>
+
+    <div class="visual">
+        <div class="circle"></div>
+
+        <div class="phone">
+            <div class="phone-header">
+                <span>LAC</span>
+                <span>YOUR DAY</span>
+            </div>
+
+            <h3>Good day.</h3>
+            <p class="phone-sub">Make room for what matters.</p>
+
+            <div class="phone-card"><span>01</span> Organise your priorities</div>
+            <div class="phone-card"><span>02</span> Make better decisions</div>
+            <div class="phone-card"><span>03</span> Track your progress</div>
+        </div>
+    </div>
+
+</section>
+
+<section class="features" id="features">
+
+    <div class="section-heading">
+        <div class="eyebrow">A smarter everyday</div>
+        <h2>Life, made simpler.</h2>
+        <p>One companion. A clearer approach to everyday challenges.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature">
+            <div class="feature-number">01</div>
+            <h3>Decision Support</h3>
+            <p>Approach everyday choices with more clarity and a structured perspective.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-number">02</div>
+            <h3>Daily Organisation</h3>
+            <p>Keep your priorities organised and make it easier to focus on what matters.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-number">03</div>
+            <h3>Personal Progress</h3>
+            <p>Build better routines and bring more intention to your everyday life.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="final-cta">
+
+    <h2>Your next chapter starts today.</h2>
+
+    <p>Bring more clarity into your everyday routine.</p>
+
+    <a class="download-btn"
+       href="https://github.com/wewales/life-zen-assist/releases/download/v1.0.0/Life.Assistant.Coach-unsigned.apk">
+        ↓ &nbsp; GET LIFE ASSISTANT COACH
+    </a>
+
+</section>
+
+<footer>
+    <span>© 2026 Life Assistant Coach</span>
+    <span>Designed for a more organised life.</span>
+</footer>
+
+</div>
+
+</body>
 </html>
