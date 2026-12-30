@@ -22,6 +22,7 @@ import CommuteOptimizer from "./pages/CommuteOptimizer";
 import WorkLifeBalance from "./pages/WorkLifeBalance";
 import DigitalWellness from "./pages/DigitalWellness";
 import PremiumUnlock from "./pages/PremiumUnlock";
+import { AppOpening } from "./components/AppOpening";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +31,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <AppOpening>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
@@ -54,6 +56,7 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
+      </AppOpening>
     </TooltipProvider>
   </QueryClientProvider>
 );

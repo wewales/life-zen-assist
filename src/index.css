@@ -4,6 +4,46 @@
 
 /* Life Assistant App Design System - Modern, calming, productive */
 
+@layer components {
+  .app-opening {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: 24px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 40%, hsl(var(--primary) / .1), transparent 65%), hsl(var(--background));
+    transition: opacity 350ms ease, transform 350ms ease;
+  }
+  .app-opening-leaving { opacity: 0; transform: scale(1.025); }
+  .app-opening-content { width: min(100%, 420px); }
+  .app-opening-universe { position: relative; width: 240px; height: 240px; margin: 0 auto 32px; }
+  .app-opening-ring { position: absolute; inset: 12px; border: 1px solid hsl(var(--primary) / .2); border-radius: 50%; animation: app-opening-breathe 2.4s ease-in-out infinite; }
+  .app-opening-ring-inner { inset: 42px; border-style: dashed; animation: app-opening-turn 25s linear infinite; }
+  .app-opening-core {
+    position: absolute; inset: 80px; display: flex; align-items: center; justify-content: center; gap: 3px;
+    background: var(--gradient-hero); color: hsl(var(--primary-foreground)); border-radius: 26px;
+    box-shadow: 0 12px 50px hsl(var(--primary) / .25); font-size: 26px; font-weight: 800;
+    animation: app-opening-float 3s ease-in-out infinite;
+  }
+  .app-opening-satellite { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 16px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: var(--shadow-medium); animation: app-opening-float 3s ease-in-out infinite; }
+  .app-opening-satellite svg { width: 21px; height: 21px; }
+  .app-opening-satellite-mind { top: 0; left: 97px; color: hsl(var(--primary)); animation-delay: -.5s; }
+  .app-opening-satellite-heart { left: 8px; bottom: 32px; color: hsl(var(--wellness)); animation-delay: -1s; }
+  .app-opening-satellite-goals { right: 8px; bottom: 32px; color: hsl(var(--accent-foreground)); animation-delay: -1.5s; }
+  .app-opening-track { height: 3px; width: 130px; margin: 30px auto 14px; overflow: hidden; border-radius: 3px; background: hsl(var(--primary) / .1); }
+  .app-opening-track span { display: block; width: 45%; height: 100%; background: var(--gradient-hero); animation: app-opening-glide 1.2s ease-in-out infinite; }
+  @keyframes app-opening-float { 50% { transform: translateY(-8px) rotate(3deg); } }
+  @keyframes app-opening-breathe { 50% { transform: scale(1.04); opacity: .5; } }
+  @keyframes app-opening-turn { to { transform: rotate(360deg); } }
+  @keyframes app-opening-glide { from { transform: translateX(-100%); } to { transform: translateX(325%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .app-opening, .app-opening * { animation: none; transition: none; }
+  }
+}
+
 @layer base {
   :root {
     /* Base colors - soft, calming palette */
