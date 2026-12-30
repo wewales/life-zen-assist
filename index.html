@@ -385,12 +385,118 @@ footer {
         width: 100%;
     }
 }
+/* A quiet moment before your day begins. */
+body.is-opening { overflow: hidden; }
+.opening-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    text-align: center;
+    padding: 24px;
+    transition: opacity 450ms ease, visibility 450ms ease;
+}
+.opening-screen[hidden] { display: none; }
+.opening-screen.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+.opening-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, var(--surface), transparent 65%);
+    pointer-events: none;
+}
+.opening-content { position: relative; width: min(100%, 420px); }
+.opening-orbit { position: relative; width: 240px; height: 240px; margin: 0 auto 34px; }
+.opening-ring {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    opacity: .22;
+    animation: opening-breathe 2.4s ease-in-out infinite;
+}
+.opening-ring:nth-child(2) { inset: 38px; animation-delay: .2s; }
+.opening-ring:nth-child(3) { inset: 64px; animation-delay: .4s; }
+.opening-path { position: absolute; inset: 12px; animation: opening-orbit 8s linear infinite; }
+.opening-path::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 22px var(--gold);
+}
+.opening-path:nth-of-type(5) { inset: 38px; animation-direction: reverse; animation-duration: 6s; }
+.opening-monogram {
+    position: absolute;
+    inset: 85px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--gold);
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--gold-light);
+    font: 38px 'Playfair Display', serif;
+    transform: rotate(-8deg);
+}
+.opening-eyebrow { color: var(--gold); font-size: 10px; letter-spacing: 4px; text-transform: uppercase; }
+.opening-title { font: 500 clamp(30px, 7vw, 40px) 'Playfair Display', serif; margin: 15px 0; }
+.opening-caption { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.opening-line { width: 130px; height: 2px; margin: 30px auto; background: var(--surface); overflow: hidden; }
+.opening-line::after { content: ""; display: block; width: 45%; height: 100%; background: var(--gold); animation: opening-glide 1.3s ease-in-out infinite; }
+.opening-skip {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 12px 20px;
+}
+.opening-skip:hover { color: var(--gold-light); }
+.opening-skip:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+@keyframes opening-orbit { to { transform: rotate(360deg); } }
+@keyframes opening-breathe { 50% { opacity: .45; transform: scale(1.04); } }
+@keyframes opening-glide { from { transform: translateX(-100%); } to { transform: translateX(325%); } }
+@media (prefers-reduced-motion: reduce) {
+    .opening-screen { transition: none; }
+    .opening-ring, .opening-path, .opening-line::after { animation: none; }
+}
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="opening-screen" id="opening-screen" hidden>
+    <div class="opening-content">
+        <div class="opening-orbit" aria-hidden="true">
+            <div class="opening-ring"></div>
+            <div class="opening-ring"></div>
+            <div class="opening-ring"></div>
+            <div class="opening-path"></div>
+            <div class="opening-path"></div>
+            <div class="opening-monogram">L</div>
+        </div>
+        <p class="opening-eyebrow">Life Assistant Coach</p>
+        <p class="opening-title">A little clarity.<br>A better day.</p>
+        <p class="opening-caption" role="status">Making room for what matters.</p>
+        <div class="opening-line" aria-hidden="true"></div>
+        <button class="opening-skip" id="opening-skip" type="button">Skip intro →</button>
+    </div>
+</div>
+<script>
+    const openingScreen = document.getElementById('opening-screen');
+    openingScreen.hidden = false;
+    document.body.classList.add('is-opening');
+</script>
+
+<div class="container" id="app-content">
 
 <nav>
     <div class="logo">
@@ -498,5 +604,27 @@ footer {
 
 </div>
 
+<script>
+    (() => {
+        const screen = document.getElementById('opening-screen');
+        const content = document.getElementById('app-content');
+        const skip = document.getElementById('opening-skip');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let dismissed = false;
+        content.inert = true;
+        const dismiss = () => {
+            if (dismissed) return;
+            dismissed = true;
+            const moveFocus = screen.contains(document.activeElement);
+            screen.classList.add('is-leaving');
+            content.inert = false;
+            document.body.classList.remove('is-opening');
+            if (moveFocus) content.querySelector('a').focus({ preventScroll: true });
+            window.setTimeout(() => screen.remove(), reducedMotion ? 0 : 450);
+        };
+        skip.addEventListener('click', dismiss);
+        window.setTimeout(dismiss, reducedMotion ? 150 : 2200);
+    })();
+</script>
 </body>
 </html>
