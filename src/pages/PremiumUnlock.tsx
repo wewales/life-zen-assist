@@ -239,12 +239,34 @@ export default function PremiumUnlock() {
                 Watch two complete ads to earn 2 minutes in your selected feature.
                 When time runs out, you’ll return here to unlock again.
               </p>
-              <div className="w-full rounded-xl bg-primary/5 border border-primary/10 p-4 mb-4 text-sm">
-                <p className="font-medium">2 completed ads → 2 minutes of access</p>
-                <p className="text-muted-foreground mt-2">Requested ad length: 10–15 seconds each. Actual duration depends on the ad service.</p>
+              <div role="img" aria-label="Rewarded ad placeholder. No real ad is playing." className="relative w-full aspect-video overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 via-background to-primary/5 mb-4">
+                <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border-[20px] border-primary/10" aria-hidden="true" />
+                <div className="absolute left-3 top-3 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Ad preview</div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4">
+                  <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-primary/10 ring-8 ring-primary/5">
+                    <Play className="h-5 w-5 sm:h-6 sm:w-6 text-primary" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm font-semibold">Your ad goes here</p>
+                  <p className="text-xs text-muted-foreground">Rewarded video · 10–15 seconds</p>
+                </div>
+                <div className="absolute bottom-3 left-3 right-3 h-1 rounded-full bg-primary/10" aria-hidden="true" />
+              </div>
+              <div className="w-full grid grid-cols-3 gap-2 mb-4 text-xs">
+                <div className="rounded-xl border border-border bg-muted/40 p-3">
+                  <span className="mx-auto mb-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">1</span>
+                  <p className="font-medium">First ad</p>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/40 p-3">
+                  <span className="mx-auto mb-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">2</span>
+                  <p className="font-medium">Second ad</p>
+                </div>
+                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+                  <ShieldCheck className="mx-auto mb-2 h-6 w-6 text-primary" aria-hidden="true" />
+                  <p className="font-medium">2 min access</p>
+                </div>
               </div>
               <p role="status" className="text-sm text-muted-foreground mb-4">
-                Real rewarded ads are not connected yet. No access is granted until the ad service confirms both completions.
+                Ad placeholder only. Playback and rewards will be available once real ads are connected.
               </p>
               <Button variant="hero" className="w-full gap-2" disabled>
                 <Play className="h-4 w-4" />
