@@ -131,6 +131,31 @@ export type Database = {
         }
         Relationships: []
       }
+      timed_premium_sessions: {
+        Row: {
+          completed_waits: number
+          expires_at: string | null
+          feature_path: string
+          user_id: string
+          wait_started_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_waits?: number
+          expires_at?: string | null
+          feature_path: string
+          user_id: string
+          wait_started_at?: string | null
+        }
+        Update: {
+          completed_waits?: number
+          expires_at?: string | null
+          feature_path?: string
+          user_id?: string
+          wait_started_at?: string | null
+        }
+        Relationships: []
+      }
       user_stats: {
         Row: {
           created_at: string
@@ -176,6 +201,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      timed_premium_access: {
+        Args: { action_input?: string; feature_input: string }
+        Returns: Json
+      }
       verify_and_redeem_code: { Args: { code_input: string }; Returns: Json }
       verify_email_otp: {
         Args: { code_input: string; email_input: string }
