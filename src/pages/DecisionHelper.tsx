@@ -1,290 +1,289 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Brain, Utensils, Shirt, Calendar, ArrowLeft, Sparkles,
-  Scale, Clock, Heart, Trash2, Save, History, RefreshCw,
-  CheckCircle2, Lightbulb, Target
+  Brain,
+  Utensils,
+  Shirt,
+  Calendar,
+  ArrowLeft,
+  Sparkles,
+  Scale,
+  History,
+  Trash2,
+  CheckCircle2,
+  RotateCcw,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 type Category = "food" | "clothing" | "activity";
-type Factor = "cost" | "time" | "usefulness" | "enjoyment";
 
-interface Decision {
+type Factor = "affordability" | "time" | "usefulness" | "enjoyment";
+
+type Ratings = Record<Factor, number>;
+
+type Weights = Record<Factor, number>;
+
+type SavedDecision = {
   id: string;
-  question: string;
   optionA: string;
   optionB: string;
   winner: string;
-  scoreA: number;
-  scoreB: number;
   explanation: string;
   date: string;
-}
-
-const factorLabels: Record<Factor, string> = {
-  cost: "Affordability",
-  time: "Time efficiency",
-  usefulness: "Usefulness",
-  enjoyment: "Personal enjoyment"
 };
 
-const factorDescriptions: Record<Factor, string> = {
-  cost: "How affordable is this option?",
-  time: "How well does it fit your available time?",
-  usefulness: "How helpful is this option?",
-  enjoyment: "How much would you enjoy it?"
+const suggestions: Record<Category, string[]> = {
+  food: [
+    "Try a balanced rice bowl with vegetables and protein.",
+    "Prepare a vegetable wrap with hummus.",
+    "Make a simple homemade sandwich with fresh ingredients.",
+    "Try a bowl of soup with bread.",
+    "Prepare a fruit and yogurt bowl.",
+    "Make a quick vegetable stir-fry.",
+  ],
+  clothing: [
+    "Try a neat casual outfit with comfortable trousers and a simple shirt.",
+    "Choose a smart casual outfit for a polished appearance.",
+    "Wear comfortable layers if the weather is changing.",
+    "Choose an outfit that suits your plans and the occasion.",
+    "Try a simple neutral-coloured outfit.",
+  ],
+  activity: [
+    "Organise your workspace and clear your desk.",
+    "Take a short break and get some fresh air.",
+    "Spend 20 minutes learning something new.",
+    "Write down your three most important tasks.",
+    "Read a few pages of a book.",
+    "Finish one small task you've been postponing.",
+  ],
 };
 
-const suggestions: Record<Category, { title: string; description: string; options: string[] }> = {
-  food: {
-    title: "What should I eat?",
-    description: "Choose something practical, enjoyable and suitable for your preferences.",
-    options: [
-      "Make a quick sandwich or wrap with ingredients you have.",
-      "Prepare a rice bowl with vegetables and your preferred protein.",
-      "Try a simple homemade pasta dish.",
-      "Have a fruit and yogurt bowl with something filling alongside it.",
-      "Prepare a warm soup with bread.",
-      "Choose a familiar meal from a nearby place."
-    ]
+const factors: { key: Factor; label: string; description: string }[] = [
+  {
+    key: "affordability",
+    label: "Affordability",
+    description: "How budget-friendly is it?",
   },
-  clothing: {
-    title: "What should I wear?",
-    description: "Choose an outfit based on your plans, weather and comfort preferences.",
-    options: [
-      "Casual: a comfortable T-shirt and jeans.",
-      "Smart casual: a shirt with chinos.",
-      "Relaxed: a hoodie with comfortable trousers.",
-      "Formal: a neat shirt with tailored trousers.",
-      "Outdoor: comfortable layers suited to the weather.",
-      "Simple: a coordinated outfit in neutral colours."
-    ]
+  {
+    key: "time",
+    label: "Time efficiency",
+    description: "How well does it fit your available time?",
   },
-  activity: {
-    title: "What should I do next?",
-    description: "Find a useful activity that fits your available time and energy.",
-    options: [
-      "Spend 15 minutes organizing your workspace.",
-      "Complete one small unfinished task.",
-      "Read something interesting for 15 minutes.",
-      "Take a short break away from screens.",
-      "Learn something new through a short tutorial.",
-      "Plan tomorrow's most important tasks."
-    ]
-  }
-};
+  {
+    key: "usefulness",
+    label: "Usefulness",
+    description: "How beneficial is this option?",
+  },
+  {
+    key: "enjoyment",
+    label: "Enjoyment",
+    description: "How much would you enjoy it?",
+  },
+];
 
-const defaultRatings: Record<Factor, number> = {
-  cost: 3,
+const defaultRatings: Ratings = {
+  affordability: 3,
   time: 3,
   usefulness: 3,
-  enjoyment: 3
+  enjoyment: 3,
 };
 
-const defaultWeights: Record<Factor, number> = {
-  cost: 3,
-  time: 3,
+const defaultWeights: Weights = {
+  affordability: 2,
+  time: 2,
   usefulness: 3,
-  enjoyment: 3
+  enjoyment: 2,
 };
 
-const readHistory = (): Decision[] => {
+const HISTORY_KEY = "decisionHelperHistory";
+
+function getStoredHistory(): SavedDecision[] {
   try {
-    return JSON.parse(localStorage.getItem("decisionHelperHistory") || "[]");
+    const stored = localStorage.getItem(HISTORY_KEY);
+    return stored ? JSON.parse(stored) : [];
   } catch {
     return [];
   }
-};
+}
+
+function calculateScore(ratings: Ratings, weights: Weights) {
+  let total = 0;
+  let maximum = 0;
+
+  factors.forEach(({ key }) => {
+    total += ratings[key] * weights[key];
+    maximum += 5 * weights[key];
+  });
+
+  return maximum === 0 ? 0 : Math.round((total / maximum) * 100);
+}
 
 export default function DecisionHelper() {
   const navigate = useNavigate();
 
-  const [question, setQuestion] = useState("");
+  const [category, setCategory] = useState<Category | null>(null);
+  const [currentSuggestion, setCurrentSuggestion] = useState("");
   const [optionA, setOptionA] = useState("");
   const [optionB, setOptionB] = useState("");
 
-  const [ratingsA, setRatingsA] = useState(defaultRatings);
-  const [ratingsB, setRatingsB] = useState(defaultRatings);
-  const [weights, setWeights] = useState(defaultWeights);
+  const [ratingsA, setRatingsA] = useState<Ratings>(defaultRatings);
+  const [ratingsB, setRatingsB] = useState<Ratings>(defaultRatings);
+  const [weights, setWeights] = useState<Weights>(defaultWeights);
 
-  const [resultVisible, setResultVisible] = useState(false);
-  const [history, setHistory] = useState<Decision[]>(readHistory);
-  const [activeCategory, setActiveCategory] = useState<Category | null>(null);
-  const [currentSuggestion, setCurrentSuggestion] = useState("");
-  const [suggestionHistory, setSuggestionHistory] = useState<string[]>([]);
-  const [availableTime, setAvailableTime] = useState("15");
-  const [energyLevel, setEnergyLevel] = useState("medium");
+  const [result, setResult] = useState<{
+    winner: string;
+    scoreA: number;
+    scoreB: number;
+    explanation: string;
+  } | null>(null);
+
+  const [history, setHistory] = useState<SavedDecision[]>(getStoredHistory);
 
   useEffect(() => {
-    localStorage.setItem("decisionHelperHistory", JSON.stringify(history));
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch {
+      // Saving may be unavailable in private browsing.
+    }
   }, [history]);
 
-  const factors: Factor[] = ["cost", "time", "usefulness", "enjoyment"];
+  const getSuggestion = (type: Category) => {
+    const options = suggestions[type];
+    const available = options.filter((item) => item !== currentSuggestion);
+    const selected =
+      available[Math.floor(Math.random() * available.length)] || options[0];
 
-  const scoreA = useMemo(() => {
-    const totalWeight = factors.reduce((sum, factor) => sum + weights[factor], 0);
-    if (!totalWeight) return 0;
+    setCurrentSuggestion(selected);
+    setCategory(type);
+  };
 
-    return factors.reduce(
-      (sum, factor) => sum + ratingsA[factor] * weights[factor],
-      0
-    ) / totalWeight;
-  }, [ratingsA, weights]);
-
-  const scoreB = useMemo(() => {
-    const totalWeight = factors.reduce((sum, factor) => sum + weights[factor], 0);
-    if (!totalWeight) return 0;
-
-    return factors.reduce(
-      (sum, factor) => sum + ratingsB[factor] * weights[factor],
-      0
-    ) / totalWeight;
-  }, [ratingsB, weights]);
-
-  const winner = scoreA > scoreB + 0.05
-    ? optionA
-    : scoreB > scoreA + 0.05
-      ? optionB
-      : "It's a close call";
-
-  const explanation = useMemo(() => {
-    const differences = factors.map(factor => ({
-      factor,
-      difference: (ratingsA[factor] - ratingsB[factor]) * weights[factor]
-    }));
-
-    const strongest = differences
-      .filter(item => Math.abs(item.difference) > 0)
-      .sort((a, b) => Math.abs(b.difference) - Math.abs(a.difference))
-      .slice(0, 2);
-
-    if (strongest.length === 0) {
-      return "Both options have identical ratings. Your personal preference can be the deciding factor.";
+  const updateRating = (
+    option: "A" | "B",
+    factor: Factor,
+    value: number
+  ) => {
+    if (option === "A") {
+      setRatingsA((previous) => ({
+        ...previous,
+        [factor]: value,
+      }));
+    } else {
+      setRatingsB((previous) => ({
+        ...previous,
+        [factor]: value,
+      }));
     }
 
-    return strongest.map(item => {
-      const preferred = item.difference > 0 ? optionA : optionB;
-      return `${preferred} scores better on ${factorLabels[item.factor].toLowerCase()}.`;
-    }).join(" ");
-  }, [ratingsA, ratingsB, weights, optionA, optionB]);
+    setResult(null);
+  };
 
-  const compareOptions = () => {
-    if (!question.trim() || !optionA.trim() || !optionB.trim()) return;
+  const updateWeight = (factor: Factor, value: number) => {
+    setWeights((previous) => ({
+      ...previous,
+      [factor]: value,
+    }));
 
-    setResultVisible(true);
+    setResult(null);
+  };
+
+  const analyseDecision = () => {
+    if (!optionA.trim() || !optionB.trim()) return;
+
+    const scoreA = calculateScore(ratingsA, weights);
+    const scoreB = calculateScore(ratingsB, weights);
+
+    let winner = "It's a tie";
+    let explanation =
+      "Both options have similar overall scores. Consider which one feels more suitable for your current situation.";
+
+    if (scoreA > scoreB) {
+      winner = optionA.trim();
+      explanation = `${optionA.trim()} scores higher based on the priorities you selected. It appears to be the stronger choice according to your ratings.`;
+    } else if (scoreB > scoreA) {
+      winner = optionB.trim();
+      explanation = `${optionB.trim()} scores higher based on the priorities you selected. It appears to be the stronger choice according to your ratings.`;
+    }
+
+    setResult({
+      winner,
+      scoreA,
+      scoreB,
+      explanation,
+    });
   };
 
   const saveDecision = () => {
-    const decision: Decision = {
-      id: crypto.randomUUID(),
-      question: question.trim(),
+    if (!result) return;
+
+    const newDecision: SavedDecision = {
+      id: `${Date.now()}-${Math.random()}`,
       optionA: optionA.trim(),
       optionB: optionB.trim(),
-      winner,
-      scoreA: Number(scoreA.toFixed(2)),
-      scoreB: Number(scoreB.toFixed(2)),
-      explanation,
-      date: new Date().toISOString()
+      winner: result.winner,
+      explanation: result.explanation,
+      date: new Date().toLocaleDateString(),
     };
 
-    setHistory(previous => [decision, ...previous].slice(0, 50));
+    setHistory((previous) => [newDecision, ...previous].slice(0, 20));
+  };
+
+  const deleteDecision = (id: string) => {
+    setHistory((previous) => previous.filter((item) => item.id !== id));
   };
 
   const resetComparison = () => {
-    setQuestion("");
     setOptionA("");
     setOptionB("");
     setRatingsA(defaultRatings);
     setRatingsB(defaultRatings);
     setWeights(defaultWeights);
-    setResultVisible(false);
+    setResult(null);
   };
 
-  const removeDecision = (id: string) => {
-    setHistory(previous => previous.filter(item => item.id !== id));
-  };
-
-  const generateSuggestion = (category: Category) => {
-    const options = suggestions[category].options;
-    const available = options.filter(item => !suggestionHistory.includes(item));
-    const pool = available.length ? available : options;
-    const suggestion = pool[Math.floor(Math.random() * pool.length)];
-
-    setActiveCategory(category);
-    setCurrentSuggestion(suggestion);
-    setSuggestionHistory(previous => [...previous, suggestion]);
-  };
-
-  const energyFilteredSuggestions = (category: Category) => {
-    const options = suggestions[category].options;
-
-    if (category !== "activity") return options;
-
-    if (energyLevel === "low") {
-      return [
-        "Take a short screen break.",
-        "Listen to something relaxing.",
-        "Organize one small item on your desk.",
-        "Read a few pages of something interesting."
-      ];
-    }
-
-    if (energyLevel === "high") {
-      return [
-        "Work on an important unfinished project.",
-        "Learn a new skill through a tutorial.",
-        "Complete a focused 25-minute work session.",
-        "Plan and organize your upcoming week."
-      ];
-    }
-
-    return options;
-  };
-
-  const getContextSuggestion = () => {
-    const options = energyFilteredSuggestions("activity");
-    const filtered = options.filter(item => !suggestionHistory.includes(item));
-    const pool = filtered.length ? filtered : options;
-    const suggestion = pool[Math.floor(Math.random() * pool.length)];
-
-    setActiveCategory("activity");
-    setCurrentSuggestion(suggestion);
-    setSuggestionHistory(previous => [...previous, suggestion]);
-  };
-
-  const ratingControl = (
-    label: string,
-    value: number,
-    onChange: (value: number) => void,
-    description: string
+  const renderRatingInputs = (
+    option: "A" | "B",
+    ratings: Ratings
   ) => (
-    <div className="space-y-2">
-      <div className="flex justify-between items-center gap-2">
-        <div>
-          <p className="text-sm font-medium">{label}</p>
-          <p className="text-xs text-muted-foreground">{description}</p>
+    <div className="space-y-4">
+      {factors.map((factor) => (
+        <div key={factor.key} className="space-y-2">
+          <div className="flex justify-between gap-2">
+            <span className="text-sm font-medium">{factor.label}</span>
+            <span className="text-sm text-muted-foreground">
+              {ratings[factor.key]}/5
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            value={ratings[factor.key]}
+            onChange={(event) =>
+              updateRating(
+                option,
+                factor.key,
+                Number(event.target.value)
+              )
+            }
+            className="w-full accent-primary cursor-pointer"
+          />
+
+          <p className="text-xs text-muted-foreground">
+            {factor.description}
+          </p>
         </div>
-        <Badge variant="outline">{value}/5</Badge>
-      </div>
-      <input
-        type="range"
-        min="1"
-        max="5"
-        step="1"
-        value={value}
-        onChange={e => onChange(Number(e.target.value))}
-        className="w-full accent-primary cursor-pointer"
-        aria-label={label}
-      />
-      <div className="flex justify-between text-xs text-muted-foreground">
-        <span>Low</span>
-        <span>High</span>
-      </div>
+      ))}
     </div>
   );
 
@@ -292,11 +291,11 @@ export default function DecisionHelper() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="container mx-auto px-4 py-8 max-w-6xl">
+      <main className="container mx-auto max-w-6xl px-4 py-8">
         <Button
           variant="ghost"
           onClick={() => navigate("/")}
-          className="gap-2 mb-6"
+          className="mb-5 gap-2"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
@@ -304,176 +303,152 @@ export default function DecisionHelper() {
 
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-xl bg-primary/10">
-              <Brain className="h-8 w-8 text-primary" />
+            <div className="rounded-xl bg-primary/10 p-3">
+              <Brain className="h-7 w-7 text-primary" />
             </div>
+
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-bold">
-                  Smart Decision Helper
-                </h1>
-                <Badge variant="premium">Premium</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                Make clearer decisions with structured comparisons and personalized priorities.
+              <h1 className="text-3xl font-bold tracking-tight">
+                Decision Helper
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Make clearer decisions with structured comparisons.
               </p>
             </div>
           </div>
+
+          <p className="text-muted-foreground mt-3">
+            Compare your options, identify what matters most, and get a
+            recommendation based on your priorities.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          {([
-            { id: "food" as Category, icon: Utensils, title: "What to Eat", description: "Find a meal idea that fits your preferences." },
-            { id: "clothing" as Category, icon: Shirt, title: "What to Wear", description: "Choose an outfit for your plans." },
-            { id: "activity" as Category, icon: Calendar, title: "What to Do Next", description: "Find a useful next activity." }
-          ]).map(item => (
-            <Card
-              key={item.id}
-              className={`cursor-pointer transition-all hover:border-primary/50 hover:-translate-y-1 ${activeCategory === item.id ? "border-primary bg-primary/5" : ""}`}
-              onClick={() => generateSuggestion(item.id)}
-            >
-              <CardHeader className="text-center">
-                <item.icon className="h-10 w-10 text-primary mx-auto mb-2" />
-                <CardTitle>{item.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground text-center">
-                  {item.description}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {activeCategory && currentSuggestion && (
-          <Card className="mb-8 border-primary/30 animate-fade-in">
-            <CardHeader>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">
-                    {suggestions[activeCategory].title}
-                  </CardTitle>
-                </div>
-                <Badge variant="outline">Smart suggestion</Badge>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {suggestions[activeCategory].description}
-              </p>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 mb-10">
+          <Card
+            className="cursor-pointer transition-all hover:border-primary hover:shadow-md"
+            onClick={() => getSuggestion("food")}
+          >
+            <CardHeader className="text-center">
+              <Utensils className="mx-auto mb-2 h-10 w-10 text-primary" />
+              <CardTitle>What to Eat</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
-                <p className="text-lg font-semibold">{currentSuggestion}</p>
+              <p className="text-center text-sm text-muted-foreground">
+                Get a simple food idea when you cannot decide what to eat.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card
+            className="cursor-pointer transition-all hover:border-primary hover:shadow-md"
+            onClick={() => getSuggestion("clothing")}
+          >
+            <CardHeader className="text-center">
+              <Shirt className="mx-auto mb-2 h-10 w-10 text-primary" />
+              <CardTitle>What to Wear</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-center text-sm text-muted-foreground">
+                Get outfit inspiration for your plans and occasion.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card
+            className="cursor-pointer transition-all hover:border-primary hover:shadow-md"
+            onClick={() => getSuggestion("activity")}
+          >
+            <CardHeader className="text-center">
+              <Calendar className="mx-auto mb-2 h-10 w-10 text-primary" />
+              <CardTitle>What to Do Next</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-center text-sm text-muted-foreground">
+                Find a useful activity when you are unsure what to do.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {currentSuggestion && (
+          <Card className="mb-10 border-primary/30">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <CardTitle className="text-lg">
+                  Your {category} suggestion
+                </CardTitle>
+                <Badge variant="secondary">Quick idea</Badge>
               </div>
-              {activeCategory === "activity" && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-sm font-medium block mb-2">
-                      Available time
-                    </label>
-                    <select
-                      value={availableTime}
-                      onChange={e => setAvailableTime(e.target.value)}
-                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                    >
-                      <option value="5">5 minutes</option>
-                      <option value="15">15 minutes</option>
-                      <option value="30">30 minutes</option>
-                      <option value="60">1 hour</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium block mb-2">
-                      Current energy
-                    </label>
-                    <select
-                      value={energyLevel}
-                      onChange={e => setEnergyLevel(e.target.value)}
-                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                    </select>
-                  </div>
-                  <Button
-                    variant="outline"
-                    className="sm:col-span-2 gap-2"
-                    onClick={getContextSuggestion}
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Find another activity for my situation
-                  </Button>
-                </div>
-              )}
-              {activeCategory !== "activity" && (
-                <Button
-                  variant="outline"
-                  className="mt-4 gap-2"
-                  onClick={() => generateSuggestion(activeCategory)}
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Another suggestion
-                </Button>
-              )}
+            </CardHeader>
+
+            <CardContent>
+              <p className="mb-5 text-lg font-medium">
+                {currentSuggestion}
+              </p>
+
+              <Button
+                onClick={() => category && getSuggestion(category)}
+                variant="outline"
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Get Another Suggestion
+              </Button>
             </CardContent>
           </Card>
         )}
 
-        <div className="mb-5">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="rounded-xl bg-primary/10 p-3">
             <Scale className="h-6 w-6 text-primary" />
-            <h2 className="text-xl font-bold">Compare Two Choices</h2>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Give each option a score, decide what matters most, and see which choice fits your priorities.
-          </p>
+
+          <div>
+            <h2 className="text-2xl font-bold">Compare Two Options</h2>
+            <p className="text-sm text-muted-foreground">
+              Give each option a rating and let the scoring system compare them.
+            </p>
+          </div>
         </div>
 
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>What decision are you making?</CardTitle>
+            <CardTitle>Your choices</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-5">
-            <div>
-              <label className="text-sm font-medium block mb-2">
-                Your decision
-              </label>
-              <Input
-                placeholder="e.g. Which laptop should I choose?"
-                value={question}
-                onChange={e => {
-                  setQuestion(e.target.value);
-                  setResultVisible(false);
-                }}
-              />
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-medium block mb-2">
+          <CardContent className="space-y-5">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="option-a">
                   Option A
                 </label>
-                <Input
-                  placeholder="First option"
+
+                <input
+                  id="option-a"
                   value={optionA}
-                  onChange={e => {
-                    setOptionA(e.target.value);
-                    setResultVisible(false);
+                  onChange={(event) => {
+                    setOptionA(event.target.value);
+                    setResult(null);
                   }}
+                  placeholder="Example: Study at home"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
-              <div>
-                <label className="text-sm font-medium block mb-2">
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="option-b">
                   Option B
                 </label>
-                <Input
-                  placeholder="Second option"
+
+                <input
+                  id="option-b"
                   value={optionB}
-                  onChange={e => {
-                    setOptionB(e.target.value);
-                    setResultVisible(false);
+                  onChange={(event) => {
+                    setOptionB(event.target.value);
+                    setResult(null);
                   }}
+                  placeholder="Example: Study at a library"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -481,211 +456,215 @@ export default function DecisionHelper() {
         </Card>
 
         <div className="mb-5">
-          <div className="flex items-center gap-2 mb-2">
-            <Target className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-bold">Set Your Priorities</h2>
-          </div>
+          <h2 className="text-xl font-bold">Rate your options</h2>
           <p className="text-sm text-muted-foreground">
-            Higher importance means that factor has more influence on the result.
+            Use 1 for a low rating and 5 for a high rating.
           </p>
         </div>
 
+        <div className="grid gap-6 md:grid-cols-2 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>{optionA.trim() || "Option A"}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {renderRatingInputs("A", ratingsA)}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>{optionB.trim() || "Option B"}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {renderRatingInputs("B", ratingsB)}
+            </CardContent>
+          </Card>
+        </div>
+
         <Card className="mb-8">
-          <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {factors.map(factor => (
-              <div key={factor} className="space-y-2">
+          <CardHeader>
+            <CardTitle>What matters most to you?</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Increase a priority's importance to give it more influence on
+              the final result.
+            </p>
+          </CardHeader>
+
+          <CardContent className="grid gap-5 sm:grid-cols-2">
+            {factors.map((factor) => (
+              <div key={factor.key} className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="font-medium text-sm">{factorLabels[factor]}</span>
-                  <Badge variant="outline">{weights[factor]}/5 importance</Badge>
+                  <span className="text-sm font-medium">
+                    {factor.label}
+                  </span>
+                  <Badge variant="secondary">
+                    Priority: {weights[factor.key]}/5
+                  </Badge>
                 </div>
+
                 <input
                   type="range"
                   min="1"
                   max="5"
-                  value={weights[factor]}
-                  onChange={e => {
-                    setWeights({ ...weights, [factor]: Number(e.target.value) });
-                    setResultVisible(false);
-                  }}
-                  className="w-full accent-primary"
-                  aria-label={`${factorLabels[factor]} importance`}
+                  value={weights[factor.key]}
+                  onChange={(event) =>
+                    updateWeight(
+                      factor.key,
+                      Number(event.target.value)
+                    )
+                  }
+                  className="w-full cursor-pointer accent-primary"
                 />
               </div>
             ))}
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {([
-            { name: optionA || "Option A", ratings: ratingsA, setter: setRatingsA, color: "text-primary" },
-            { name: optionB || "Option B", ratings: ratingsB, setter: setRatingsB, color: "text-primary" }
-          ]).map((option, index) => (
-            <Card key={index}>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between gap-2">
-                  <span className="truncate">{option.name}</span>
-                  <Badge variant="outline">{index === 0 ? "A" : "B"}</Badge>
-                </CardTitle>
-                <p className="text-xs text-muted-foreground">
-                  Rate this option from 1 (low) to 5 (high).
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {factors.map(factor => (
-                  <div key={factor}>
-                    {ratingControl(
-                      factorLabels[factor],
-                      option.ratings[factor],
-                      value => {
-                        option.setter({ ...option.ratings, [factor]: value });
-                        setResultVisible(false);
-                      },
-                      factorDescriptions[factor]
-                    )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          ))}
+        <div className="flex flex-wrap gap-3 mb-8">
+          <Button
+            onClick={analyseDecision}
+            disabled={!optionA.trim() || !optionB.trim()}
+            className="gap-2"
+          >
+            <Sparkles className="h-4 w-4" />
+            Analyse My Decision
+          </Button>
+
+          <Button variant="outline" onClick={resetComparison}>
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Reset
+          </Button>
         </div>
 
-        <Button
-          className="w-full gap-2 mb-8"
-          size="lg"
-          onClick={compareOptions}
-          disabled={!question.trim() || !optionA.trim() || !optionB.trim()}
-        >
-          <Sparkles className="h-5 w-5" />
-          Analyze My Decision
-        </Button>
-
-        {resultVisible && (
-          <Card className="mb-8 border-primary/30 animate-fade-in">
+        {result && (
+          <Card className="mb-10 border-primary/40">
             <CardHeader>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-6 w-6 text-primary" />
-                <CardTitle>Your Decision Analysis</CardTitle>
+                <CardTitle>Decision Analysis</CardTitle>
+                <Badge variant="secondary">Results</Badge>
               </div>
-              <p className="text-sm text-muted-foreground">{question}</p>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
-                <Badge variant="premium" className="mb-3">
-                  {winner === "It's a close call" ? "Close decision" : "Highest weighted score"}
-                </Badge>
-                <h3 className="text-2xl font-bold mb-2">{winner}</h3>
-                <p className="text-sm text-muted-foreground">{explanation}</p>
+
+            <CardContent className="space-y-5">
+              <div className="rounded-xl bg-primary/10 p-5">
+                <p className="mb-2 text-sm text-muted-foreground">
+                  Recommended option
+                </p>
+
+                <h3 className="text-2xl font-bold">
+                  {result.winner}
+                </h3>
+
+                <p className="mt-3 text-sm leading-relaxed">
+                  {result.explanation}
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                {[{ name: optionA, score: scoreA }, { name: optionB, score: scoreB }].map((option, index) => (
-                  <div key={index} className="rounded-xl border p-4">
-                    <p className="text-sm text-muted-foreground truncate">{option.name}</p>
-                    <p className="text-3xl font-bold mt-1">
-                      {option.score.toFixed(2)}
-                      <span className="text-sm text-muted-foreground font-normal"> / 5</span>
-                    </p>
-                    <div className="h-2 bg-muted rounded-full mt-3 overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full"
-                        style={{ width: `${option.score * 20}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                <div className="rounded-lg border p-4">
+                  <p className="text-sm text-muted-foreground">
+                    {optionA}
+                  </p>
+                  <p className="mt-1 text-3xl font-bold">
+                    {result.scoreA}%
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Weighted score
+                  </p>
+                </div>
 
-              <div>
-                <h3 className="font-semibold mb-3">Factor-by-factor comparison</h3>
-                <div className="space-y-3">
-                  {factors.map(factor => (
-                    <div key={factor} className="flex items-center gap-3 text-sm">
-                      <span className="w-32 shrink-0 text-muted-foreground">
-                        {factorLabels[factor]}
-                      </span>
-                      <span className="font-medium">{ratingsA[factor]}</span>
-                      <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden flex">
-                        <div
-                          className="h-full bg-primary"
-                          style={{ width: `${ratingsA[factor] * 10}%` }}
-                        />
-                      </div>
-                      <span className="font-medium">{ratingsB[factor]}</span>
-                    </div>
-                  ))}
+                <div className="rounded-lg border p-4">
+                  <p className="text-sm text-muted-foreground">
+                    {optionB}
+                  </p>
+                  <p className="mt-1 text-3xl font-bold">
+                    {result.scoreB}%
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Weighted score
+                  </p>
                 </div>
               </div>
 
-              <p className="text-xs text-muted-foreground">
-                This recommendation is based on your ratings and chosen priorities. It is a decision aid, not an objective guarantee. Review the factors before making important decisions.
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={saveDecision} className="gap-2">
-                  <Save className="h-4 w-4" />
-                  Save Decision
-                </Button>
-                <Button variant="outline" onClick={resetComparison}>
-                  Start Another Decision
-                </Button>
+              <div className="rounded-lg border p-4">
+                <p className="mb-2 font-semibold">How the result works</p>
+                <p className="text-sm text-muted-foreground">
+                  Each rating is multiplied by the importance you assigned
+                  to that factor. The scores are then converted into
+                  percentages. A higher score means that option better
+                  matches your selected priorities.
+                </p>
               </div>
+
+              <Button onClick={saveDecision} className="gap-2">
+                <CheckCircle2 className="h-4 w-4" />
+                Save This Decision
+              </Button>
             </CardContent>
           </Card>
         )}
 
-        <section className="mt-10">
-          <div className="flex items-center gap-2 mb-4">
-            <History className="h-5 w-5 text-primary" />
+        <div className="mb-5 flex items-center gap-3">
+          <History className="h-6 w-6 text-primary" />
+          <div>
             <h2 className="text-xl font-bold">Decision History</h2>
-            <Badge variant="outline">{history.length}</Badge>
+            <p className="text-sm text-muted-foreground">
+              Your saved comparisons on this device.
+            </p>
           </div>
-
-          {history.length === 0 ? (
-            <Card>
-              <CardContent className="py-10 text-center">
-                <Lightbulb className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
-                <p className="font-medium">No saved decisions yet</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Your saved comparisons will appear here.
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-3">
-              {history.map(decision => (
-                <Card key={decision.id}>
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold">{decision.question}</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {decision.optionA} vs. {decision.optionB}
-                      </p>
-                      <p className="text-sm text-primary font-medium mt-2">
-                        Result: {decision.winner}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(decision.date).toLocaleString()}
-                      </p>
-                    </div>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => removeDecision(decision.id)}
-                      aria-label="Delete saved decision"
-                    >
-                      <Trash2 className="h-4 w-4 text-muted-foreground" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <div className="mt-8 rounded-xl border bg-muted/30 p-4 text-xs text-muted-foreground">
-          <p className="font-semibold mb-1">About Smart Decision Helper</p>
-          This version uses a weighted scoring system and a built-in suggestion library. It does not send your decisions to an AI service. Your saved history stays in this browser on this device.
         </div>
+
+        {history.length === 0 ? (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <History className="mx-auto mb-3 h-9 w-9 text-muted-foreground" />
+              <p className="font-medium">No saved decisions yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Your saved comparisons will appear here.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {history.map((item) => (
+              <Card key={item.id}>
+                <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-semibold">
+                      {item.optionA} vs. {item.optionB}
+                    </p>
+
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Recommendation: {item.winner}
+                    </p>
+
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Saved {item.date}
+                    </p>
+                  </div>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete saved decision"
+                    onClick={() => deleteDecision(item.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        <p className="mt-8 text-center text-xs text-muted-foreground">
+          Decision Helper uses a weighted scoring system and built-in
+          suggestions. It does not connect to an external AI model.
+          Use the results as guidance, not as a substitute for your own
+          judgement.
+        </p>
       </main>
     </div>
   );
