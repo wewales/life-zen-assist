@@ -31,7 +31,8 @@ async def check(browser, viewport):
         await expect(code).to_have_value('012345')
         await page.get_by_role('button', name='Use a different email', exact=True).click()
         await expect(page.get_by_role('button', name='Awaiting Verified Payment', exact=True)).to_be_disabled()
-        await expect(page.get_by_role('button', name='Unlock Premium', exact=True)).to_be_disabled()
+        await expect(page.get_by_role('button', name='Ads Not Connected', exact=True)).to_be_disabled()
+        await expect(page.get_by_label('Access Code', exact=True)).to_have_count(0)
         assert not calls, 'Unverified payment must not send or redeem an OTP'
         assert not errors, errors
         print('PASS', viewport, 'unpaid sending blocked; old six-digit state preserved but redemption disabled')

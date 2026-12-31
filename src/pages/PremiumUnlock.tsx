@@ -4,9 +4,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Mail, Lock, Send, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, Play, Send, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
@@ -24,7 +23,6 @@ export default function PremiumUnlock() {
   const [email, setEmail] = useState(verification?.email || "");
   const otpCode = verification?.code || "";
   const otpSent = Boolean(verification?.email);
-  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const returnTo = navigationState?.returnTo || "/";
@@ -111,29 +109,6 @@ export default function PremiumUnlock() {
     }
   };
 
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-premium-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        toast({ title: "Premium Unlocked!", description: "You now have access to all premium features." });
-        navigate(returnTo);
-      } else {
-        toast({ title: "Invalid Password", description: "The password you entered is incorrect.", variant: "destructive" });
-      }
-    } catch {
-      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background p-3 sm:p-6">
       <div className="max-w-5xl mx-auto">
@@ -145,7 +120,7 @@ export default function PremiumUnlock() {
         <div className="text-center mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold mb-2">Unlock Premium Features</h1>
           <p className="text-sm sm:text-base text-muted-foreground px-2">
-            Get access to all premium features with email verification or an access code
+            Choose verified payment or rewarded ads to unlock your selected feature
           </p>
         </div>
 
@@ -253,42 +228,28 @@ export default function PremiumUnlock() {
             <div className="flex-1 lg:flex-none lg:h-24 h-px w-full lg:w-px bg-border" />
           </div>
 
-          {/* Password Section */}
+          {/* Rewarded ads stay unavailable until a real publisher integration is supplied. */}
           <Card variant="glass" className="p-4 sm:p-6 lg:p-8 h-full">
             <div className="flex flex-col items-center text-center h-full justify-center">
               <div className="p-3 sm:p-4 rounded-full bg-primary/10 mb-3 sm:mb-4">
-                <Lock className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
+                <Play className="h-6 w-6 sm:h-8 sm:w-8 text-primary" />
               </div>
-              <h2 className="text-lg sm:text-xl font-semibold mb-2">Use Access Code</h2>
-              <p className="text-muted-foreground mb-4 sm:mb-6 text-xs sm:text-sm">
-                Enter your access code to unlock premium features
+              <h2 className="text-lg sm:text-xl font-semibold mb-2">Watch Ads to Unlock</h2>
+              <p className="text-muted-foreground mb-4 text-sm">
+                Watch two complete ads to earn 2 minutes in your selected feature.
+                When time runs out, you’ll return here to unlock again.
               </p>
-
-              <form onSubmit={handlePasswordSubmit} className="w-full space-y-3 sm:space-y-4">
-                <div className="space-y-2 text-left">
-                  <Label htmlFor="password" className="text-sm">Access Code</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Enter your access code"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full text-sm"
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  variant="hero"
-                  className="w-full text-sm sm:text-base"
-                  disabled={isLoading || !password}
-                >
-                  {isLoading ? "Verifying..." : "Unlock Premium"}
-                </Button>
-              </form>
-
-              <p className="text-[10px] sm:text-xs text-muted-foreground mt-4 sm:mt-6">
-                Don't have an access code? Use the email option or contact support.
+              <div className="w-full rounded-xl bg-primary/5 border border-primary/10 p-4 mb-4 text-sm">
+                <p className="font-medium">2 completed ads → 2 minutes of access</p>
+                <p className="text-muted-foreground mt-2">Requested ad length: 10–15 seconds each. Actual duration depends on the ad service.</p>
+              </div>
+              <p role="status" className="text-sm text-muted-foreground mb-4">
+                Real rewarded ads are not connected yet. No access is granted until the ad service confirms both completions.
               </p>
+              <Button variant="hero" className="w-full gap-2" disabled>
+                <Play className="h-4 w-4" />
+                Ads Not Connected
+              </Button>
             </div>
           </Card>
         </div>
