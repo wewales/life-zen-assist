@@ -7,19 +7,27 @@ export function AppOpening({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setPhase("leaving"), reducedMotion ? 100 : 2200);
+    const timer = window.setTimeout(() => setPhase("leaving"), reducedMotion ? 0 : 450);
     return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (phase !== "leaving") return;
-    const timer = window.setTimeout(() => setPhase("ready"), 350);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setPhase("ready"), reducedMotion ? 0 : 150);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  if (phase === "ready") return <>{children}</>;
-
   return (
+    <>
+      {/* Mount immediately so the dashboard and account data prepare during the intro. */}
+      <div
+        ref={(element) => element?.toggleAttribute("inert", phase !== "ready")}
+        aria-hidden={phase !== "ready" ? true : undefined}
+      >
+        {children}
+      </div>
+      {phase !== "ready" && (
     <div className={`app-opening ${phase === "leaving" ? "app-opening-leaving" : ""}`}>
       <div className="app-opening-content">
         <div className="app-opening-universe" aria-hidden="true">
@@ -38,5 +46,7 @@ export function AppOpening({ children }: { children: ReactNode }) {
         <Button variant="ghost" size="sm" className="mt-6 text-muted-foreground" onClick={() => setPhase("ready")}>Skip intro</Button>
       </div>
     </div>
+      )}
+    </>
   );
 }
